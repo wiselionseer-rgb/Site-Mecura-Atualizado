@@ -41,6 +41,12 @@ const PORTAL_MEDIA = {
   brocolisClub: "/assets/aistudio/image_81c06caa.png",
 } as const;
 
+interface CuratedProductItem {
+  badge: string;
+  name: string;
+  paragraphs: string[];
+}
+
 interface CuratedVerticalDetail {
   id: string;
   index: string;
@@ -48,6 +54,7 @@ interface CuratedVerticalDetail {
   title: string;
   subtitle: string;
   description: string;
+  products?: CuratedProductItem[];
   highlights: string[];
   heroImage: string;
   heroPosition?: string;
@@ -65,21 +72,38 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
   fertilizantes: {
     id: "fertilizantes",
     index: "04",
-    kicker: "BKM Flowers · JLF & EM5 · Solo Vivo",
+    kicker: "BKM Ferts · JLF & EM5 · Solo Vivo",
     title: "Os Melhores Fertilizantes do Mundo",
     subtitle:
-      "Dupla orgânica para solo vivo: Bio Fertilizante JLF (Jadam Liquid Fertilizer) e EM5 preventivo e combate às pragas.",
+      "Dupla orgânica BKM Ferts para solo vivo e manejo biológico: Biofertilizante Líquido JLF e EM5 BKM Ferts.",
     description:
-      "Selecionamos referências mundiais em nutrição botânica e manejo regenerativo — com destaque para a linha Organic Living Soil (BKM Flowers): o Bio Fertilizante JLF, 100% natural e rico em carga microbiológica, aliado ao EM5, fermentado de pimentas e ervas repelentes para proteção completa do cultivo medicinal.",
+      "Curadoria de nutrição botânica e proteção natural em cultivo biológico, unindo diversidade mineral, compostos bioativos e alta atividade microbiológica sob orientação agronômica.",
+    products: [
+      {
+        badge: "01 · BIOFERTILIZANTE LÍQUIDO",
+        name: "JLF · BKM Flowers",
+        paragraphs: [
+          "Biofertilizante líquido elaborado a partir de uma combinação diversificada de frutas, flores, inoculantes microbiológicos e fontes minerais naturais, como gesso agrícola, pó de rocha e cinza de madeira.",
+          "Sua formulação reúne compostos orgânicos de origem vegetal e minerais, buscando oferecer uma ampla diversidade de nutrientes e substâncias bioativas, além de favorecer a atividade microbiológica e o equilíbrio biológico do solo.",
+        ],
+      },
+      {
+        badge: "02 · MANEJO NATURAL & PREVENTIVO",
+        name: "EM5 · BKM Ferts",
+        paragraphs: [
+          "O EM5 BKM FERTS é um preparado líquido de origem natural, elaborado a partir de pimentas, ervas de ação repelente e microrganismos, combinando compostos vegetais e atividade microbiológica em uma formulação voltada ao manejo natural das plantas.",
+          "Desenvolvido para integrar estratégias de cultivo biológico, auxilia no manejo preventivo de insetos e na proteção natural das plantas, além de complementar práticas de estímulo e equilíbrio do ambiente de cultivo.",
+        ],
+      },
+    ],
     highlights: [
-      "BKM Flowers JLF: bio fertilizante orgânico fermentado 100% natural com alta carga microbiológica para nutrição em solo vivo.",
-      "EM5 Preventivo & Combate às Pragas: fermentado de pimentas e ervas repelentes e regenerativas (uso foliar e solo).",
+      "Nutrição completa e equilíbrio biológico do solo (JLF) integrados à proteção preventiva natural (EM5 BKM Ferts).",
       "Orientação técnica integrada com o Eng. Agrônomo Wilian Dalenogare Pereira (CREA-BA Nº 052193520-2).",
     ],
     heroImage: PORTAL_MEDIA.fertilizers,
     heroPosition: "object-[50%_52%]",
     whatsappMessage:
-      "Olá! Acessei o Portal Mecura e gostaria de conhecer a curadoria dos melhores fertilizantes do mundo (BKM Flowers JLF + EM5 / Solo Vivo) e protocolos GACP.",
+      "Olá! Acessei o Portal Mecura e gostaria de conhecer a curadoria BKM Ferts (Biofertilizante Líquido JLF e EM5 BKM Ferts) para cultivo em solo vivo.",
     whatsappCta: "Consultar curadoria no WhatsApp",
     siteSectionId: "equipe",
     siteSectionLabel: "Ver suporte agronômico no site",
@@ -505,9 +529,9 @@ export function GlassEntryPortal({
     {
       id: "fertilizantes",
       index: "04",
-      kicker: "04 · BKM Flowers · JLF & EM5",
+      kicker: "04 · BKM Ferts · JLF & EM5",
       title: "Os Melhores Fertilizantes do Mundo",
-      desc: "Bio fertilizante JLF e preventivo natural EM5 para solo vivo.",
+      desc: "Biofertilizante líquido JLF e EM5 BKM Ferts para solo vivo.",
       cta: "Ver curadoria",
       image: PORTAL_MEDIA.fertilizers,
       imgPos: "object-[50%_52%]",
@@ -935,10 +959,13 @@ export function GlassEntryPortal({
               exit={{ opacity: 0, y: 12, scale: 0.97 }}
               transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="mecura-liquid-sheet relative w-full max-w-xl rounded-[28px] overflow-hidden text-white my-auto"
+              data-lenis-prevent
+              className={`mecura-liquid-sheet relative w-full ${
+                activeDetail.products ? "max-w-2xl" : "max-w-xl"
+              } max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[28px] text-white my-auto`}
             >
               {/* Visual Artwork Header Inside Modal */}
-              <div className="relative h-48 sm:h-56 w-full overflow-hidden bg-[#06110a]">
+              <div className="relative h-48 sm:h-56 w-full overflow-hidden bg-[#06110a] shrink-0">
                 <img
                   src={activeDetail.heroImage}
                   alt={activeDetail.title}
@@ -985,6 +1012,34 @@ export function GlassEntryPortal({
                 <p className="mt-2.5 text-xs sm:text-sm text-white/74 leading-relaxed">
                   {activeDetail.description}
                 </p>
+
+                {activeDetail.products && activeDetail.products.length > 0 && (
+                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-white/12 pt-4">
+                    {activeDetail.products.map((prod) => (
+                      <div
+                        key={prod.name}
+                        className="rounded-2xl bg-white/[0.04] border border-white/12 p-4 space-y-2"
+                      >
+                        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+                          {prod.badge}
+                        </p>
+                        <h4 className="font-display text-lg font-medium text-white leading-tight">
+                          {prod.name}
+                        </h4>
+                        <div className="space-y-2 pt-0.5">
+                          {prod.paragraphs.map((para) => (
+                            <p
+                              key={para}
+                              className="text-xs text-white/78 leading-relaxed"
+                            >
+                              {para}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <ul className="mt-4 space-y-2 border-t border-white/12 pt-4">
                   {activeDetail.highlights.map((item) => (

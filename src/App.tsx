@@ -1511,6 +1511,12 @@ function Footer({
             >
               {BRAND.email}
             </a>
+            <a
+              href="/noticias"
+              className="text-sm text-text-secondary hover:text-accent transition-colors w-fit"
+            >
+              Portal de Notícias (Brasil &amp; Mundo)
+            </a>
           </div>
         </div>
 
@@ -1571,6 +1577,27 @@ export default function App() {
       document.body.style.overflow = "";
     };
   }, [showEntryPortal]);
+
+  // Dynamic canonical & social URL sync for preview/production domains
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const { protocol, hostname, origin, pathname } = window.location;
+    if (protocol !== "https:" && protocol !== "http:") return;
+    if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(hostname)) return;
+
+    const cleanUrl = `${origin}${pathname === "/" ? "/" : pathname.replace(/\/+$/, "")}`;
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = cleanUrl;
+
+    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = cleanUrl;
+
+    const absoluteHeroImage = `${origin}/hero-oil-still.jpg`;
+    const ogImg = document.querySelector<HTMLMetaElement>('meta[property="og:image"]');
+    if (ogImg) ogImg.content = absoluteHeroImage;
+    const twImg = document.querySelector<HTMLMetaElement>('meta[name="twitter:image"]');
+    if (twImg) twImg.content = absoluteHeroImage;
+  }, []);
 
   const handleEnterSiteFromPortal = () => {
     setShowEntryPortal(false);

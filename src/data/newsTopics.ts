@@ -28,6 +28,8 @@ export interface MonitoredSourceMeta {
 
 export interface NewsArticle {
   id: string;
+  slug?: string;
+  seoPath?: string;
   title: string;
   originalTitle?: string;
   editorialKicker?: string;

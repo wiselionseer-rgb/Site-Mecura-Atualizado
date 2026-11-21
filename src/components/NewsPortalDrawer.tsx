@@ -821,10 +821,20 @@ export function NewsPortalDrawer({
                           </div>
 
                           <div className="flex items-center justify-between text-[11px] pt-2 border-t border-border/70">
-                            <span className="inline-flex items-center gap-1 font-semibold text-text-primary group-hover:text-accent transition-colors">
+                            <a
+                              href={article.seoPath || "/noticias"}
+                              onClick={(e) => {
+                                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  onOpenArticle(article);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 font-semibold text-text-primary group-hover:text-accent transition-colors"
+                            >
                               <span>Ler análise completa</span>
                               <ArrowUpRight className="w-3 h-3 text-accent" />
-                            </span>
+                            </a>
                             <a
                               href={article.url}
                               target="_blank"

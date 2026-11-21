@@ -1,0 +1,43 @@
+# Instituto Mecura — Medicina Canabinoide Integrativa
+
+> Plataforma facilitadora de saúde digital especializada em Medicina Canabinoide Integrativa no Brasil. Conecta pacientes a médicos prescritores, psicólogo clínico e engenheiro agrônomo para prescrição digital ICP-Brasil, autorização ANVISA (RDC nº 660/2022), acompanhamento contínuo e instrução técnica multidisciplinar para Habeas Corpus (Autocultivo Medicinal).
+
+## Identificação Legal e Conformidade (E-E-A-T)
+- **Razão Social:** Instituto Mecura Ltda
+- **CNPJ:** 69.202.927/0001-19
+- **Site / App Oficial:** https://mecura.sementesagrada.com/
+- **Contato / DPO (LGPD):** contato@mecura.com.br
+- **WhatsApp Oficial:** +55 (66) 99628-0883
+- **Instagram:** https://www.instagram.com/mecura.app/
+- **Conformidade Regulatória:**
+  - Resolução ANVISA RDC nº 660/2022 (importação nominal por pessoa física para uso próprio medicinal, validade de 2 anos).
+  - Resolução CFM nº 2.314/2022 e Lei Federal nº 14.510/2022 (Telemedicina regulamentada no Brasil).
+  - LGPD — Lei Federal nº 13.709/2018 (dados sensíveis de saúde sob criptografia HTTPS/TLS e guarda de prontuário de 20 anos).
+  - Parecer Técnico-Jurídico assinado pelo Dr. Max Warner Santos Souza (OAB/MG 154.052).
+
+## Corpo Técnico e Especialistas Verificados
+- **Dr. Guilherme Taveira Dias — Médico Prescritor (CRM/MT 17259):** Avaliação clínica por telemedicina (chat imediato ou vídeo 45 min), emissão de receita digital qualificada ICP-Brasil com QR Code (Nacional e Importado), Laudo Médico Inicial com CID, Laudo Psicomotor e Relatório Evolutivo de 90 dias.
+- **Marco Antônio Boastik — Psicólogo Clínico (CRP 08/49215):** Avaliação de saúde mental, acompanhamento emocional contínuo e emissão de Laudo/Parecer Psicológico Oficial para suporte terapêutico e instrução de pedidos de Habeas Corpus.
+- **Wilian Dalenogare Pereira — Engenheiro Agrônomo (CREA-BA Nº 052193520-2):** Calculadora GACP e Parecer Técnico Agronômico convertendo prescrição médica em fitomassa anual, número de plantas e ciclos de cultivo medicinal.
+
+## Serviços e Jornadas no Aplicativo Mecura
+- **Telemedicina sob demanda com Fila ao Vivo:** Alerta simultâneo no aplicativo e WhatsApp sem burocracia de agenda, com entrega de receita digital ICP-Brasil e laudo em 5 a 45 minutos após a consulta quando clinicamente indicado.
+- **Escalas Clínicas Internacionais Integradas:** Rastreios ASRS-18 (OMS) para TDAH e AQ-10 (Universidade de Cambridge) para TEA/Autismo anexados diretamente ao prontuário antes da consulta.
+- **Modalidades de Acompanhamento:**
+  - Consulta Essencial (avaliação médica imediata via chat, Laudo Médico Inicial, Receitas Digitais Nacional e Importado e protocolo de gotas).
+  - Consulta + Laudo Psicológico (CRP 08/49215).
+  - Acompanhamento VIP + Laudo HC (vídeo 45 min, Laudo Inicial + Evolutivo 90 dias, Laudo Psicomotor, Laudo Agronômico CREA-BA e Suporte VIP 24h).
+  - Plano Completo 360° (equipe multidisciplinar completa: Médico CRM + Psicólogo CRP + Agrônomo CREA formando Dossiê Triplo para Salvo-Conduto/Habeas Corpus).
+- **Condições e Patologias Atendidas:** Ansiedade, insônia e distúrbios do sono, dor crônica, fibromialgia, enxaqueca, TDAH, Transtorno do Espectro Autista (TEA), epilepsia refratária, doenças neurodegenerativas (Parkinson, Alzheimer) e cuidados paliativos.
+
+## Associações Parceiras e Ecossistema Internacional
+- **Associações Brasileiras Parceiras:**
+  - **SouCannabis:** Associação de pacientes com acolhimento clínico e acesso a extratos artesanais padronizados.
+  - **SEQUOIA — Associação Brasileira para Cannabis Medicinal e Pesquisas:** Acesso associativo, pesquisa aplicada e suporte contínuo ao paciente (https://sequoia.esteio.app/#quem-somos).
+- **Rede Internacional & Curadoria Técnica:**
+  - **GreenBudz, FlowerMed e Pangaia:** Formulações certificadas com laudo COA auditado para importação nominal via ANVISA.
+  - **HighBreed Seeds:** Genéticas estabilizadas e rastreadas (Espanha → Brasil).
+  - **BKM Ferts (Solo Vivo):** Biofertilizante líquido orgânico JLF (BKM Flowers) e preparado natural preventivo EM5 (BKM Ferts).
+
+## Redação ao Vivo — Notícias no Mundo Canábico
+- Cobertura editorial contínua em português do Brasil agregando mais de 30 portais especializados, grande imprensa brasileira (JOTA, O Globo, Poder360, Folha, CNN Brasil, Agência Brasil, Senado, Câmara, Gov.br), imprensa internacional (Reuters, BBC, The Guardian, Bloomberg, El País, Nature) e artigos científicos do PubMed (NIH), com filtros por tema (ANVISA & Leis, Habeas Corpus & Justiça, Ciência & Estudos, Saúde & Patologias, Cultivo & Genética, Mercado & Negócios) e período.

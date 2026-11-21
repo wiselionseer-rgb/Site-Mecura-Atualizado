@@ -4,6 +4,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { attachSeoPathsAndIndex, registerSeoNewsRoutes } from "./server/seoNewsEngine.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -3145,6 +3146,7 @@ async function fetchAllNews() {
       ? localizedAndStrategic.filter((a) => !prevIds.has(a.id))
       : [];
 
+    attachSeoPathsAndIndex(localizedAndStrategic);
     newsCache.articles = localizedAndStrategic;
     newsCache.sourcesMeta = buildSourcesMeta(localizedAndStrategic);
     newsCache.updatedAt = new Date().toISOString();
@@ -3443,6 +3445,7 @@ async function startServer() {
         )
         .map((entry) => entry.item);
 
+      attachSeoPathsAndIndex(scored);
       const pubmedCount = scored.filter((a) => a.sourceTier === "cientifico").length;
 
       res.setHeader("Cache-Control", "public, max-age=45");
@@ -3524,6 +3527,25 @@ async function startServer() {
       return res.status(502).end();
     }
   });
+
+  // --- SEO, Google News & GEO Engine: /robots.txt, /sitemap.xml, /news-sitemap.xml, /rss.xml, /llms.txt, /noticias, /noticias/tema/:topic, /noticias/:slug ---
+  const resolveCanonicalBaseUrl = (req) => {
+    const configured = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
+    if (configured && /^https?:\/\//i.test(configured)) return configured;
+    const forwardedProto = String(req.headers["x-forwarded-proto"] || "")
+      .split(",")[0]
+      .trim();
+    const proto = forwardedProto || req.protocol || "https";
+    const host = String(req.headers["x-forwarded-host"] || req.headers.host || "")
+      .split(",")[0]
+      .trim();
+    if (!host || /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(host)) {
+      return "https://mecura.sementesagrada.com";
+    }
+    return `${proto}://${host}`;
+  };
+
+  registerSeoNewsRoutes(app, { getNewsFeed, resolveCanonicalBaseUrl });
 
   // Middleware do Vite para desenvolvimento
   if (process.env.NODE_ENV !== "production") {

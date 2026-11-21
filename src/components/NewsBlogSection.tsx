@@ -1244,10 +1244,20 @@ export function NewsBlogSection({
                   </p>
 
                   <div className="pt-1 flex flex-wrap items-center gap-5 text-xs font-semibold">
-                    <span className="inline-flex items-center gap-1.5 text-accent">
+                    <a
+                      href={leadArticle.seoPath || "/noticias"}
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSelectedArticle(leadArticle);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 text-accent"
+                    >
                       <span>Ler análise completa</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
+                    </a>
                     <a
                       href={leadArticle.url}
                       target="_blank"
@@ -1394,10 +1404,20 @@ export function NewsBlogSection({
                       </div>
 
                       <div className="flex items-center justify-between pt-1 text-xs">
-                        <span className="font-medium text-text-primary group-hover:text-accent transition-colors inline-flex items-center gap-1">
+                        <a
+                          href={article.seoPath || "/noticias"}
+                          onClick={(e) => {
+                            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setSelectedArticle(article);
+                            }
+                          }}
+                          className="font-medium text-text-primary group-hover:text-accent transition-colors inline-flex items-center gap-1"
+                        >
                           <span>Abrir leitura completa</span>
                           <ArrowUpRight className="w-3.5 h-3.5 text-accent" />
-                        </span>
+                        </a>
                         <a
                           href={article.url}
                           target="_blank"
