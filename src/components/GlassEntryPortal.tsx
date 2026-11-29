@@ -1,20 +1,18 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Compass,
-  Crown,
-  Droplets,
-  FlaskConical,
   Instagram,
   MessageCircle,
-  Newspaper,
-  Sparkles,
-  Sprout,
-  Stethoscope,
-  Wind,
   X,
 } from "lucide-react";
 import { BRAND } from "../data/mecuraContent";
@@ -25,6 +23,7 @@ function publicMediaUrl(filename: string): string {
 }
 
 const BROCOLIS_CLUB_URL = "https://www.brocolisclub.com.br/";
+const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 const PORTAL_MEDIA = {
   officialSiteVideo: publicMediaUrl("Logo_outro_animation_sequence_1080p_20260923174030.mp4"),
@@ -42,7 +41,8 @@ const PORTAL_MEDIA = {
 } as const;
 
 interface CuratedProductItem {
-  badge: string;
+  index: string;
+  category: string;
   name: string;
   paragraphs: string[];
 }
@@ -50,7 +50,7 @@ interface CuratedProductItem {
 interface CuratedVerticalDetail {
   id: string;
   index: string;
-  kicker: string;
+  partner: string;
   title: string;
   subtitle: string;
   description: string;
@@ -72,7 +72,7 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
   fertilizantes: {
     id: "fertilizantes",
     index: "04",
-    kicker: "BKM Ferts · JLF & EM5 · Solo Vivo",
+    partner: "BKM Ferts · JLF & EM5",
     title: "Os Melhores Fertilizantes do Mundo",
     subtitle:
       "Dupla orgânica BKM Ferts para solo vivo e manejo biológico: Biofertilizante Líquido JLF e EM5 BKM Ferts.",
@@ -80,7 +80,8 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
       "Curadoria de nutrição botânica e proteção natural em cultivo biológico, unindo diversidade mineral, compostos bioativos e alta atividade microbiológica sob orientação agronômica.",
     products: [
       {
-        badge: "01 · BIOFERTILIZANTE LÍQUIDO",
+        index: "01",
+        category: "Biofertilizante líquido",
         name: "JLF · BKM Flowers",
         paragraphs: [
           "Biofertilizante líquido elaborado a partir de uma combinação diversificada de frutas, flores, inoculantes microbiológicos e fontes minerais naturais, como gesso agrícola, pó de rocha e cinza de madeira.",
@@ -88,7 +89,8 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
         ],
       },
       {
-        badge: "02 · MANEJO NATURAL & PREVENTIVO",
+        index: "02",
+        category: "Manejo natural & preventivo",
         name: "EM5 · BKM Ferts",
         paragraphs: [
           "O EM5 BKM FERTS é um preparado líquido de origem natural, elaborado a partir de pimentas, ervas de ação repelente e microrganismos, combinando compostos vegetais e atividade microbiológica em uma formulação voltada ao manejo natural das plantas.",
@@ -111,7 +113,7 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
   extracoes: {
     id: "extracoes",
     index: "05",
-    kicker: "Bob Prensa Rosin · Solventless & Lab",
+    partner: "Bob Prensa Rosin · Solventless",
     title: "Equipamentos para Extrações",
     subtitle:
       "Prensas Rosin solventless, filtragem mícron e controle térmico de precisão para extratos puros.",
@@ -135,7 +137,7 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
   sementes: {
     id: "sementes",
     index: "06",
-    kicker: "HighBreed Seeds · Espanha → Brasil",
+    partner: "HighBreed Seeds · Espanha → Brasil",
     title: "Banco de Sementes Nacional e Europeu",
     subtitle:
       "Genéticas estabilizadas (CBD/THC) com rastreabilidade quimiotípica via rede internacional.",
@@ -157,7 +159,7 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
   vaporizacao: {
     id: "vaporizacao",
     index: "07",
-    kicker: "Cortez Imports · Redução de Danos",
+    partner: "Cortez Imports · Redução de Danos",
     title: "Equipamentos para Vaporização de Flores e Extrações",
     subtitle:
       "Vaporizadores medicinais de convecção e e-rigs de precisão térmica para flores e concentrados.",
@@ -179,7 +181,7 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
   mentorias: {
     id: "mentorias",
     index: "08",
-    kicker: "O Leão da Montanha · Educação & Prática",
+    partner: "O Leão da Montanha · Educação & Prática",
     title: "Mentorias · O Leão da Montanha",
     subtitle:
       "Acompanhamento estratégico, formação prática e conexão direta com o ecossistema Instituto Mecura.",
@@ -214,208 +216,132 @@ function useLiveBrazilClock() {
 
   const hours = String(now.getHours()).padStart(2, "0");
   const minutes = String(now.getMinutes()).padStart(2, "0");
-  const weekday = new Intl.DateTimeFormat("pt-BR", { weekday: "long" })
+  const weekday = new Intl.DateTimeFormat("pt-BR", { weekday: "short" })
     .format(now)
-    .replace("-feira", "")
-    .toLowerCase();
+    .replace(".", "");
   const day = String(now.getDate()).padStart(2, "0");
   const month = new Intl.DateTimeFormat("pt-BR", { month: "short" })
     .format(now)
-    .replace(".", "")
-    .toLowerCase();
+    .replace(".", "");
 
   return {
     time: `${hours}:${minutes}`,
-    dateLine: `${weekday} | ${day} ${month}`,
+    dateLine: `${weekday}, ${day} ${month}`,
   };
 }
 
-/* --- Liquid Water Surface Card (Cursor Ripples + Caustic Refraction + 3D Hydro Tilt + Mobile Touch Ripples) --- */
+/* --- GPU-Accelerated Spotlight & Spring Interactive Atelier Card (Zero React Re-Renders on Pointer Move) --- */
 
-interface WaterRipple {
-  id: number;
-  x: number;
-  y: number;
-}
-
-interface LiquidWaterCardProps {
+interface AtelierCardProps {
   as?: "button" | "a";
   href?: string;
   onClick?: () => void;
   delayIndex?: number;
-  ambientWave?: boolean;
+  featured?: boolean;
   className?: string;
   children: React.ReactNode;
 }
 
-const LiquidWaterCard: React.FC<LiquidWaterCardProps> = ({
+const AtelierCard: React.FC<AtelierCardProps> = ({
   as = "button",
   href,
   onClick,
   delayIndex = 0,
-  ambientWave = false,
+  featured = false,
   className = "",
   children,
 }) => {
-  const cardRef = useRef<HTMLElement>(null);
-  const rippleIdRef = useRef(0);
-  const lastHoverRippleRef = useRef(0);
-  const [ripples, setRipples] = useState<WaterRipple[]>([]);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-  const [pointerGlow, setPointerGlow] = useState({ x: 50, y: 50, visible: false });
+  const prefersReduced = useReducedMotion();
+  const mouseX = useMotionValue(-300);
+  const mouseY = useMotionValue(-300);
+  const spotlightOpacity = useMotionValue(0);
 
-  const spawnRipple = useCallback((clientX: number, clientY: number) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    const id = ++rippleIdRef.current;
-    setRipples((prev) => [...prev.slice(-2), { id, x, y }]);
-    window.setTimeout(() => {
-      setRipples((prev) => prev.filter((r) => r.id !== id));
-    }, 1250);
-  }, []);
+  const springX = useSpring(mouseX, { stiffness: 240, damping: 28, mass: 0.4 });
+  const springY = useSpring(mouseY, { stiffness: 240, damping: 28, mass: 0.4 });
+  const smoothOpacity = useSpring(spotlightOpacity, { stiffness: 200, damping: 26 });
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType === "mouse") {
-      spawnRipple(e.clientX, e.clientY);
-      lastHoverRippleRef.current = Date.now();
-    }
-  };
+  const spotlightBg = useMotionTemplate`radial-gradient(360px circle at ${springX}px ${springY}px, ${
+    featured ? "rgba(196, 255, 26, 0.16)" : "rgba(232, 248, 210, 0.11)"
+  }, transparent 72%)`;
+
+  const borderSheen = useMotionTemplate`radial-gradient(240px circle at ${springX}px ${springY}px, ${
+    featured ? "rgba(216, 255, 110, 0.48)" : "rgba(235, 248, 224, 0.34)"
+  }, transparent 70%)`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width;
-    const relY = (e.clientY - rect.top) / rect.height;
-
-    setPointerGlow({
-      x: Math.round(relX * 100),
-      y: Math.round(relY * 100),
-      visible: true,
-    });
-
-    // Gentle floating-on-water buoyancy tilt
-    setTilt({
-      rotateX: (0.5 - relY) * 6.5,
-      rotateY: (relX - 0.5) * 7.5,
-    });
-
-    // Emit subtle trailing droplet ripple while gliding across the surface
-    const now = Date.now();
-    if (now - lastHoverRippleRef.current > 760) {
-      lastHoverRippleRef.current = now;
-      spawnRipple(e.clientX, e.clientY);
-    }
+    if (prefersReduced || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+    spotlightOpacity.set(1);
   };
 
   const handlePointerLeave = () => {
-    setTilt({ rotateX: 0, rotateY: 0 });
-    setPointerGlow((prev) => ({ ...prev, visible: false }));
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    spawnRipple(e.clientX, e.clientY);
+    spotlightOpacity.set(0);
   };
 
   const sharedMotionProps = {
-    initial: { opacity: 0, y: 16 },
-    animate: {
-      opacity: 1,
-      y: 0,
-      rotateX: tilt.rotateX,
-      rotateY: tilt.rotateY,
-    },
+    initial: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    whileHover: prefersReduced ? undefined : { y: -3 },
+    whileTap: prefersReduced ? undefined : { scale: 0.99 },
     transition: {
-      opacity: {
-        duration: 0.56,
-        delay: 0.08 + delayIndex * 0.05,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
-      y: {
-        duration: 0.56,
-        delay: 0.08 + delayIndex * 0.05,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
-      rotateX: { type: "spring" as const, stiffness: 170, damping: 20, mass: 0.7 },
-      rotateY: { type: "spring" as const, stiffness: 170, damping: 20, mass: 0.7 },
+      opacity: { duration: 0.6, delay: 0.12 + delayIndex * 0.055, ease: LUXURY_EASE },
+      y: { duration: 0.65, delay: 0.12 + delayIndex * 0.055, ease: LUXURY_EASE },
+      scale: { duration: 0.18, ease: LUXURY_EASE },
     },
-    onPointerEnter: handlePointerEnter,
     onPointerMove: handlePointerMove,
     onPointerLeave: handlePointerLeave,
-    onPointerDown: handlePointerDown,
-    style: { transformPerspective: 900 },
-    className: `${className} [transform-style:preserve-3d]`,
+    className: `${
+      featured ? "mecura-atelier-card-featured" : "mecura-atelier-card"
+    } ${className}`,
   };
 
-  const waterLayers = (
+  const lightLayers = !prefersReduced && (
     <>
-      {/* Cursor-Tracked Liquid Light Refraction */}
-      <div
+      {/* Cursor-Tracked Surface Illumination */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[5] transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 z-[5] rounded-[inherit]"
+        style={{ background: spotlightBg, opacity: smoothOpacity }}
+      />
+      {/* Subtle Cursor Edge Specular Highlight */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[6] rounded-[inherit] p-[1px]"
         style={{
-          opacity: pointerGlow.visible ? 1 : 0,
-          background: `radial-gradient(230px circle at ${pointerGlow.x}% ${pointerGlow.y}%, rgba(226, 255, 168, 0.24) 0%, rgba(196, 255, 26, 0.09) 42%, transparent 72%)`,
+          background: borderSheen,
+          opacity: smoothOpacity,
+          WebkitMask:
+            "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+          WebkitMaskComposite: "xor",
+          maskComposite: "exclude",
         }}
       />
-
-      {/* Flowing Sunlit Water Caustic Wave */}
-      <div
-        aria-hidden="true"
-        className={`mecura-water-caustic-wave z-[6] ${
-          ambientWave ? "mecura-water-caustic-ambient" : ""
-        }`}
-      />
-
-      {/* Concentric Expanding Liquid Ripples */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[7] overflow-hidden">
-        {ripples.map((r) => (
-          <React.Fragment key={r.id}>
-            <span
-              className="mecura-water-ripple-ring"
-              style={{ left: r.x, top: r.y }}
-            />
-            <span
-              className="mecura-water-ripple-echo"
-              style={{ left: r.x, top: r.y }}
-            />
-          </React.Fragment>
-        ))}
-      </div>
     </>
   );
 
   if (as === "a" && href) {
     return (
       <motion.a
-        ref={cardRef as React.RefObject<HTMLAnchorElement>}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         {...sharedMotionProps}
       >
         {children}
-        {waterLayers}
+        {lightLayers}
       </motion.a>
     );
   }
 
   return (
-    <motion.button
-      ref={cardRef as React.RefObject<HTMLButtonElement>}
-      type="button"
-      onClick={onClick}
-      {...sharedMotionProps}
-    >
+    <motion.button type="button" onClick={onClick} {...sharedMotionProps}>
       {children}
-      {waterLayers}
+      {lightLayers}
     </motion.button>
   );
-}
+};
 
 function CardBackgroundVideo({
   videoSrc,
@@ -463,7 +389,7 @@ function CardBackgroundVideo({
         src={posterImage}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] pointer-events-none select-none"
       />
       <video
         ref={videoRef}
@@ -481,7 +407,7 @@ function CardBackgroundVideo({
             setPlaying(true);
           }
         }}
-        className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-105 pointer-events-none select-none ${
+        className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] pointer-events-none select-none ${
           playing ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -502,9 +428,17 @@ export function GlassEntryPortal({
   onEnterNews: () => void;
   onEnterSection: (sectionId: string) => void;
 }) {
+  const prefersReduced = useReducedMotion();
   const { time, dateLine } = useLiveBrazilClock();
   const [activeDetailKey, setActiveDetailKey] = useState<string | null>(null);
   const [canopyFailed, setCanopyFailed] = useState(false);
+
+  // Ambient Stage Mouse Light (GPU-only spring, zero React re-renders)
+  const stageX = useMotionValue(50);
+  const stageY = useMotionValue(24);
+  const smoothStageX = useSpring(stageX, { stiffness: 60, damping: 24 });
+  const smoothStageY = useSpring(stageY, { stiffness: 60, damping: 24 });
+  const ambientGlow = useMotionTemplate`radial-gradient(64% 48% at ${smoothStageX}% ${smoothStageY}%, rgba(196, 255, 26, 0.095) 0%, rgba(28, 72, 42, 0.06) 42%, transparent 74%)`;
 
   const activeDetail = activeDetailKey ? CURATED_VERTICALS[activeDetailKey] : null;
 
@@ -522,6 +456,14 @@ export function GlassEntryPortal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeDetailKey, onEnterSite]);
 
+  const handleStageMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReduced || e.pointerType !== "mouse") return;
+    const xPct = (e.clientX / window.innerWidth) * 100;
+    const yPct = (e.clientY / window.innerHeight) * 100;
+    stageX.set(xPct);
+    stageY.set(yPct);
+  };
+
   const buildWhatsappHref = (message: string) =>
     `${BRAND.whatsappUrl}?text=${encodeURIComponent(message)}`;
 
@@ -529,151 +471,82 @@ export function GlassEntryPortal({
     {
       id: "fertilizantes",
       index: "04",
-      kicker: "04 · BKM Ferts · JLF & EM5",
+      category: "BKM Ferts · JLF & EM5",
       title: "Os Melhores Fertilizantes do Mundo",
-      desc: "Biofertilizante líquido JLF e EM5 BKM Ferts para solo vivo.",
-      cta: "Ver curadoria",
+      desc: "Biofertilizante líquido JLF e preparado natural EM5 para solo vivo e equilíbrio biológico.",
+      cta: "Explorar curadoria",
       image: PORTAL_MEDIA.fertilizers,
-      imgPos: "object-[50%_52%]",
-      icon: Droplets,
-      accentKicker: true,
+      imgPos: "object-[50%_54%]",
+      spanClass: "lg:col-span-5",
       href: undefined as string | undefined,
       isVideo: false,
     },
     {
       id: "extracoes",
       index: "05",
-      kicker: "05 · Bob Prensa Rosin",
+      category: "Bob Prensa Rosin · Solventless",
       title: "Equipamentos para Extrações",
-      desc: "Prensas Rosin solventless e controle térmico.",
-      cta: "Ver curadoria",
+      desc: "Prensas térmicas solventless com controle de pressão e preservação de terpenos.",
+      cta: "Explorar curadoria",
       image: PORTAL_MEDIA.extractionRig,
       imgPos: "object-center",
-      icon: FlaskConical,
-      accentKicker: true,
+      spanClass: "lg:col-span-7",
       href: undefined as string | undefined,
       isVideo: true,
     },
     {
       id: "sementes",
       index: "06",
-      kicker: "06 · HighBreed Seeds",
+      category: "HighBreed Seeds · Espanha → Brasil",
       title: "Banco de Sementes Nacional e Europeu",
-      desc: "Genéticas estabilizadas CBD/THC rastreadas.",
-      cta: "Ver curadoria",
+      desc: "Genéticas estabilizadas CBD/THC com rastreabilidade quimiotípica internacional.",
+      cta: "Explorar curadoria",
       image: PORTAL_MEDIA.seedsHighbreed,
       imgPos: "object-center",
-      icon: Sprout,
-      accentKicker: false,
+      spanClass: "lg:col-span-7",
       href: undefined as string | undefined,
       isVideo: false,
     },
     {
       id: "vaporizacao",
       index: "07",
-      kicker: "07 · Redução de Danos",
-      title: "Equipamentos para Vaporização de Flores e Extrações",
-      desc: "Convecção medicinal e preservação de terpenos.",
-      cta: "Ver curadoria",
+      category: "Cortez Imports · Redução de Danos",
+      title: "Equipamentos para Vaporização",
+      desc: "Vaporizadores de convecção medicinal e e-rigs para flores e extrações sem combustão.",
+      cta: "Explorar curadoria",
       image: PORTAL_MEDIA.vaporizers,
-      imgPos: "object-[50%_42%]",
-      icon: Wind,
-      accentKicker: false,
+      imgPos: "object-[50%_40%]",
+      spanClass: "lg:col-span-5",
       href: undefined as string | undefined,
       isVideo: false,
     },
     {
       id: "mentorias",
       index: "08",
-      kicker: "08 · Mentorias",
+      category: "O Leão da Montanha · Formação",
       title: "Mentorias · O Leão da Montanha",
-      desc: "Formação prática e acompanhamento no ecossistema Mecura.",
-      cta: "Ver mentoria",
+      desc: "Orientação prática, jornada terapêutica e conexão direta com o ecossistema Mecura.",
+      cta: "Conhecer mentoria",
       image: PORTAL_MEDIA.mentorias,
-      imgPos: "object-[50%_38%]",
-      icon: Crown,
-      accentKicker: true,
+      imgPos: "object-[50%_34%]",
+      spanClass: "lg:col-span-6",
       href: undefined as string | undefined,
       isVideo: false,
     },
     {
       id: "brocolis",
       index: "09",
-      kicker: "09 · São Paulo · Club",
+      category: "São Paulo · Comunidade & Cultura",
       title: "O Melhor Club de São Paulo · Brocolis",
       desc: "Cultura, comunidade e experiências exclusivas no Brocolis Club.",
       cta: "Acessar Brocolis Club",
       image: PORTAL_MEDIA.brocolisClub,
       imgPos: "object-center",
-      icon: Sparkles,
-      accentKicker: true,
+      spanClass: "lg:col-span-6",
       href: BROCOLIS_CLUB_URL,
       isVideo: false,
     },
   ];
-
-  const renderEcosystemCard = (
-    card: (typeof ecosystemCards)[number],
-    idx: number
-  ) => {
-    const Icon = card.icon;
-    return (
-      <LiquidWaterCard
-        key={card.id}
-        as={card.href ? "a" : "button"}
-        href={card.href}
-        onClick={card.href ? undefined : () => setActiveDetailKey(card.id)}
-        delayIndex={3 + idx}
-        ambientWave={idx % 2 === 0}
-        className="mecura-liquid-card mecura-mobile-buoy group text-left rounded-[20px] overflow-hidden flex flex-col justify-between p-4 sm:p-5 min-h-[182px] sm:min-h-[186px] cursor-pointer"
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 z-0 overflow-hidden opacity-80 group-hover:opacity-95 transition-opacity"
-        >
-          {card.isVideo ? (
-            <CardBackgroundVideo
-              videoSrc={PORTAL_MEDIA.extractionVideo}
-              posterImage={PORTAL_MEDIA.extractionRig}
-            />
-          ) : (
-            <img
-              src={card.image}
-              alt=""
-              className={`w-full h-full object-cover ${card.imgPos} transition-transform duration-700 group-hover:scale-105 pointer-events-none select-none`}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#030b06]/96 via-[#051009]/62 to-[#040d07]/28" />
-        </div>
-
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <span
-            className={`font-mono text-[9.5px] tracking-[0.14em] uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)] ${
-              card.accentKicker ? "text-accent/95" : "text-white/85"
-            }`}
-          >
-            {card.kicker}
-          </span>
-          <span className="w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-accent shrink-0">
-            <Icon className="w-3.5 h-3.5" />
-          </span>
-        </div>
-
-        <div className="relative z-10 mt-auto pt-7">
-          <h3 className="font-display text-[1.26rem] sm:text-[1.32rem] font-medium leading-[1.1] text-white group-hover:text-accent transition-colors drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-            {card.title}
-          </h3>
-          <p className="mt-1 text-[11.5px] text-white/82 leading-snug line-clamp-2">
-            {card.desc}
-          </p>
-          <div className="mt-3 flex items-center gap-1 text-[11px] font-medium text-accent">
-            <span>{card.cta}</span>
-            <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </div>
-        </div>
-      </LiquidWaterCard>
-    );
-  };
 
   return (
     <motion.div
@@ -684,13 +557,14 @@ export function GlassEntryPortal({
       animate={{ opacity: 1 }}
       exit={{
         opacity: 0,
-        scale: 1.025,
-        filter: "blur(8px)",
-        transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+        scale: 1.015,
+        filter: "blur(10px)",
+        transition: { duration: 0.48, ease: LUXURY_EASE },
       }}
-      className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-[#040a06]"
+      onPointerMove={handleStageMove}
+      className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-[#050907] text-[#f4f7f4]"
     >
-      {/* Full-Bleed Lush Botanical Foliage Backdrop */}
+      {/* Full-Bleed Architectural Botanical Atmosphere */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         {!canopyFailed ? (
           <img
@@ -698,289 +572,404 @@ export function GlassEntryPortal({
             alt=""
             aria-hidden="true"
             onError={() => setCanopyFailed(true)}
-            className="w-full h-full object-cover object-center mecura-canopy-drift"
+            className="w-full h-full object-cover object-center opacity-[0.34] saturate-[0.85] mecura-canopy-drift"
           />
         ) : (
-          <div className="w-full h-full bg-[radial-gradient(ellipse_at_top_left,#274d24_0%,#0c2013_50%,#040a06_100%)]" />
+          <div className="w-full h-full bg-[radial-gradient(ellipse_at_top_left,#18301e_0%,#08120c_55%,#050907_100%)]" />
         )}
 
-        {/* Warm Sunlit Canopy Bokeh & Balanced Contrast Scrim */}
+        {/* Deep Obsidian Veil for Museum-Grade Legibility */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 68% 54% at 18% 12%, rgba(214, 255, 110, 0.22) 0%, rgba(196, 255, 26, 0.05) 38%, transparent 72%)",
+              "linear-gradient(180deg, rgba(5, 10, 7, 0.72) 0%, rgba(5, 9, 7, 0.84) 48%, rgba(4, 8, 6, 0.96) 100%)",
           }}
         />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(4, 12, 7, 0.34) 0%, rgba(4, 12, 7, 0.26) 45%, rgba(3, 9, 5, 0.72) 100%)",
-          }}
-        />
+
+        {/* Cursor-Responsive Atmospheric Spotlight */}
+        <motion.div className="absolute inset-0" style={{ background: ambientGlow }} />
+
+        {/* Subtle Film Grain */}
+        <div className="absolute inset-0 mecura-portal-grain" />
       </div>
 
-      {/* Centered Architectural Liquid Glass Stage */}
-      <div className="relative z-10 min-h-[100dvh] w-full flex items-center justify-center px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.988 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
-          className="mecura-liquid-stage w-full max-w-[1260px] rounded-[28px] sm:rounded-[36px] p-4 sm:p-6 lg:p-7 overflow-hidden"
+      {/* Main Architectural Container (No Outer Box-in-Box) */}
+      <div className="relative z-10 min-h-[100dvh] w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-9 flex flex-col">
+        {/* Quiet Architectural Top Bar */}
+        <motion.header
+          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: LUXURY_EASE }}
+          className="flex items-center justify-between gap-6 pb-5 border-b border-white/[0.08]"
         >
-          {/* Delicate Sunlit Specular Glow Inside the Glass */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -left-20 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(220,255,130,0.22)_0%,transparent_70%)] blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 right-10 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(196,255,26,0.12)_0%,transparent_72%)] blur-3xl"
-          />
+          <div className="flex items-center gap-4 min-w-0">
+            <span className="font-display text-xl sm:text-2xl font-medium tracking-[0.14em] text-white whitespace-nowrap shrink-0">
+              {BRAND.shortName}
+            </span>
+            <span
+              aria-hidden="true"
+              className="hidden sm:block h-3.5 w-px bg-white/15 shrink-0"
+            />
+            <span className="hidden sm:inline text-xs font-normal text-white/55 tracking-[0.01em] truncate">
+              Medicina Canabinoide Integrativa
+            </span>
+          </div>
 
-          {/* Compact Luxury Header Inside Liquid Glass */}
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 sm:pb-5 border-b border-white/14">
-            <div className="space-y-1 max-w-2xl">
-              <p className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.22em] text-accent/95">
-                Instituto Mecura · Ecossistema Canabinoide
-              </p>
-              <h1 className="font-display text-[1.95rem] sm:text-4xl lg:text-[2.7rem] font-medium leading-[1.0] tracking-[-0.02em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.38)]">
-                A pureza da <span className="italic text-accent">natureza</span>, em um só acesso.
-              </h1>
-              <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
-                Escolha para onde deseja ir agora — site oficial, consulta médica imediata, redação ao vivo ou nossa curadoria.
-              </p>
+          <div className="flex items-center gap-5 sm:gap-6 shrink-0">
+            <div className="hidden md:flex items-center gap-2.5 text-xs text-white/55 tabular-nums whitespace-nowrap">
+              <span className="font-medium text-white/85">{time}</span>
+              <span aria-hidden="true" className="text-white/25">
+                ·
+              </span>
+              <span className="capitalize">{dateLine}</span>
             </div>
 
-            {/* Smoked-Glass Live Clock Widget + Quick Direct Entry */}
-            <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-              <div className="mecura-liquid-clock rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 text-left sm:text-right">
-                <div className="font-sans font-light text-2xl sm:text-[2.1rem] leading-none tracking-[-0.03em] text-white tabular-nums">
-                  {time}
-                </div>
-                <div className="mt-1 text-[10.5px] sm:text-[11px] font-normal tracking-[0.04em] text-white/75 capitalize">
-                  {dateLine}
-                </div>
-              </div>
+            <button
+              type="button"
+              onClick={onEnterSite}
+              className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] hover:border-white/[0.24] text-xs font-medium text-white/90 hover:text-white transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>Entrar no site</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#d4f86b] transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </div>
+        </motion.header>
 
-              <button
-                type="button"
-                onClick={onEnterSite}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/22 text-xs font-medium text-white/95 hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
+        {/* Sculptural Editorial Hero Masthead */}
+        <section className="pt-8 sm:pt-11 pb-8 sm:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
+          <div className="lg:col-span-8">
+            <div className="overflow-hidden">
+              <motion.h1
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: "100%" }}
+                animate={{ opacity: 1, y: "0%" }}
+                transition={{ duration: 0.78, delay: 0.05, ease: LUXURY_EASE }}
+                className="font-display text-[2.45rem] sm:text-[3.4rem] lg:text-[4.15rem] font-normal leading-[0.98] tracking-[-0.025em] text-white"
               >
-                <span>Entrar no site</span>
-                <ArrowRight className="w-3.5 h-3.5 text-accent" />
-              </button>
+                A pureza da{" "}
+                <span className="italic font-normal text-[#d6f972]">natureza</span>,
+              </motion.h1>
+            </div>
+            <div className="overflow-hidden">
+              <motion.p
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: "100%" }}
+                animate={{ opacity: 1, y: "0%" }}
+                transition={{ duration: 0.78, delay: 0.14, ease: LUXURY_EASE }}
+                className="font-display text-[2.45rem] sm:text-[3.4rem] lg:text-[4.15rem] font-normal leading-[0.98] tracking-[-0.025em] text-white/88"
+              >
+                em um só acesso.
+              </motion.p>
             </div>
           </div>
 
-          {/* ROW 1: 3 Flagship Destinations — 01 Site Oficial FIRST! */}
-          <div className="relative z-10 mt-4 sm:mt-5 grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            {/* Card 01 (FIRST!): Site Oficial with Live Animated Mecura Logo Video */}
-            <LiquidWaterCard
-              as="button"
-              onClick={onEnterSite}
-              delayIndex={0}
-              ambientWave
-              className="mecura-liquid-card group text-left rounded-[22px] overflow-hidden min-h-[188px] sm:min-h-[196px] flex flex-col justify-between p-5 cursor-pointer mecura-mobile-buoy"
-            >
-              {/* Animated Official Mecura Logo Video Backdrop */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 z-0 overflow-hidden opacity-88 group-hover:opacity-100 transition-opacity"
-              >
-                <CardBackgroundVideo
-                  videoSrc={PORTAL_MEDIA.officialSiteVideo}
-                  posterImage={PORTAL_MEDIA.officialSitePoster}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#040c07]/92 via-[#05120b]/48 to-[#05140c]/28" />
-              </div>
+          <motion.div
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.68, delay: 0.22, ease: LUXURY_EASE }}
+            className="lg:col-span-4 lg:pb-1.5"
+          >
+            <p className="text-[13.5px] sm:text-[14.5px] font-light text-white/64 leading-relaxed max-w-sm">
+              Escolha seu ponto de partida — experiência institucional, telemedicina
+              imediata, redação ao vivo ou nossa curadoria técnica.
+            </p>
+          </motion.div>
+        </section>
 
-              <div className="relative z-10 flex items-center justify-between gap-3">
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-accent drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
-                  01 · Instituto Mecura
+        {/* ACT 1: Flagship Asymmetric Stage (01 Large Left + 02 & 03 Refined Right Stack) */}
+        <section
+          aria-label="Acessos principais"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5"
+        >
+          {/* 01 · Site Oficial (Dominant Architectural Feature Card) */}
+          <AtelierCard
+            as="button"
+            onClick={onEnterSite}
+            delayIndex={0}
+            className="lg:col-span-6 group text-left rounded-[22px] overflow-hidden min-h-[260px] sm:min-h-[320px] lg:min-h-[388px] flex flex-col justify-between p-6 sm:p-8 cursor-pointer"
+          >
+            <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+              <CardBackgroundVideo
+                videoSrc={PORTAL_MEDIA.officialSiteVideo}
+                posterImage={PORTAL_MEDIA.officialSitePoster}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#040906]/95 via-[#06100a]/46 to-[#040906]/26 transition-opacity duration-500 group-hover:opacity-90" />
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between text-xs text-white/68">
+              <span className="font-normal tracking-[0.02em]">
+                <span className="text-[#d6f972] tabular-nums mr-2">01</span>
+                Instituto Mecura
+              </span>
+              <span className="text-[11px] text-white/48 transition-colors duration-300 group-hover:text-white/80">
+                Experiência completa
+              </span>
+            </div>
+
+            <div className="relative z-10 mt-auto pt-12 max-w-md">
+              <h2 className="font-sans text-[1.65rem] sm:text-[2rem] font-medium leading-[1.12] tracking-[-0.028em] text-white transition-colors duration-300 group-hover:text-[#e8ff9c]">
+                Site Oficial
+              </h2>
+              <p className="mt-2 text-[13.5px] sm:text-sm font-light text-white/72 leading-relaxed">
+                Conheça o aplicativo, planos clínicos, evidências científicas,
+                associações parceiras e respaldo jurídico.
+              </p>
+              <div className="mt-5 pt-4 border-t border-white/[0.11] flex items-center justify-between">
+                <span className="text-xs sm:text-[13px] font-medium text-white/90 group-hover:text-[#d6f972] transition-colors">
+                  Acessar site completo
                 </span>
-                <span className="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/22 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-ink transition-colors shrink-0">
-                  <Compass className="w-3.5 h-3.5" />
-                </span>
+                <ArrowRight className="w-4 h-4 text-[#d6f972] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
               </div>
+            </div>
+          </AtelierCard>
 
-              <div className="relative z-10 mt-auto pt-7">
-                <h2 className="font-display text-2xl sm:text-[1.6rem] font-medium leading-[1.08] text-white group-hover:text-accent transition-colors drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
-                  Site Oficial
-                </h2>
-                <p className="mt-1.5 text-xs text-white/84 leading-relaxed line-clamp-2">
-                  Conheça o app, planos, evidências científicas, associações e jurídico.
-                </p>
-                <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs font-medium text-white/95 group-hover:text-accent transition-colors">
-                  <span>Acessar experiência completa</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </div>
-            </LiquidWaterCard>
-
-            {/* Card 02: Consulta Imediata (Primary Neon-Glass Spotlight) */}
-            <LiquidWaterCard
+          {/* Right Column: 02 Consulta Imediata + 03 Notícias do Mundo Canábico */}
+          <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+            {/* 02 · Consulta Imediata (Primary Clinical Action) */}
+            <AtelierCard
               as="a"
               href={BRAND.appUrl}
               delayIndex={1}
-              className="mecura-liquid-card-accent group text-left rounded-[22px] overflow-hidden min-h-[188px] sm:min-h-[196px] flex flex-col justify-between p-5 cursor-pointer"
+              featured
+              className="group flex-1 text-left rounded-[22px] overflow-hidden min-h-[184px] flex flex-col justify-between p-6 sm:p-7 cursor-pointer"
             >
-              {/* Emerald Studio Medicinal Drops & Gummies Backdrop */}
               <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
                 <img
                   src={PORTAL_MEDIA.consultationStudio}
                   alt=""
-                  className="w-full h-full object-cover object-[50%_46%] opacity-76 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-88 pointer-events-none select-none"
+                  className="w-full h-full object-cover object-[68%_45%] opacity-70 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] group-hover:opacity-82 pointer-events-none select-none"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#051208]/95 via-[#07190c]/58 to-[#081d0e]/30" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#050d08]/95 via-[#07150c]/82 to-[#06120a]/35" />
               </div>
 
-              <div className="relative z-10 flex items-center justify-between gap-3">
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-accent drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]">
-                  02 · Telemedicina · 5 a 45 min
+              <div className="relative z-10 flex items-center justify-between text-xs text-white/70">
+                <span>
+                  <span className="text-[#c4ff1a] tabular-nums mr-2">02</span>
+                  Telemedicina · 5 a 45 min
                 </span>
-                <span className="w-8 h-8 rounded-full bg-accent text-accent-ink flex items-center justify-center shadow-[0_0_22px_rgba(196,255,26,0.5)] shrink-0">
-                  <Stethoscope className="w-3.5 h-3.5" />
+                <span className="text-[11px] font-medium text-[#c4ff1a]">
+                  ANVISA RDC 660
                 </span>
               </div>
 
-              <div className="relative z-10 mt-auto pt-7">
-                <h2 className="font-display text-2xl sm:text-[1.6rem] font-medium leading-[1.08] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+              <div className="relative z-10 mt-auto pt-5 max-w-md">
+                <h2 className="font-sans text-[1.4rem] sm:text-[1.6rem] font-medium leading-[1.15] tracking-[-0.025em] text-white">
                   Consulta Imediata
                 </h2>
-                <p className="mt-1.5 text-xs text-white/86 leading-relaxed line-clamp-2">
-                  Receita digital e laudo médico com prescritores especialistas pelo app Mecura.
+                <p className="mt-1.5 text-[13px] font-light text-white/75 leading-relaxed">
+                  Receita digital ICP-Brasil e laudo médico com prescritores
+                  especialistas pelo aplicativo Mecura.
                 </p>
-                <div className="mt-3 pt-2.5 border-t border-accent/30 flex items-center justify-between text-xs font-semibold text-accent">
+                <div className="mt-4 inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-[#c4ff1a]">
                   <span>Iniciar consulta no aplicativo</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="w-4 h-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
-            </LiquidWaterCard>
+            </AtelierCard>
 
-            {/* Card 03: Notícias do Mundo Canábico */}
-            <LiquidWaterCard
+            {/* 03 · Notícias do Mundo Canábico */}
+            <AtelierCard
               as="button"
               onClick={onEnterNews}
               delayIndex={2}
-              className="mecura-liquid-card group text-left rounded-[22px] overflow-hidden min-h-[188px] sm:min-h-[196px] flex flex-col justify-between p-5 cursor-pointer"
+              className="group flex-1 text-left rounded-[22px] overflow-hidden min-h-[184px] flex flex-col justify-between p-6 sm:p-7 cursor-pointer"
             >
-              {/* Photographic Backdrop */}
               <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
                 <img
                   src={PORTAL_MEDIA.newsCollage}
                   alt=""
-                  className="w-full h-full object-cover object-[50%_68%] opacity-68 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-82 pointer-events-none select-none"
+                  className="w-full h-full object-cover object-[70%_62%] opacity-60 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] group-hover:opacity-74 pointer-events-none select-none"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#040c07]/96 via-[#051009]/66 to-[#051109]/40" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#050a07]/96 via-[#060f0a]/84 to-[#050c08]/40" />
               </div>
 
-              <div className="relative z-10 flex items-center justify-between gap-3">
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-accent drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
-                  03 · Redação ao vivo{todayNewsCount > 0 ? ` · ${todayNewsCount} hoje` : ""}
+              <div className="relative z-10 flex items-center justify-between text-xs text-white/65">
+                <span>
+                  <span className="text-[#d6f972] tabular-nums mr-2">03</span>
+                  Redação ao vivo
                 </span>
-                <span className="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/22 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-accent-ink transition-colors shrink-0">
-                  <Newspaper className="w-3.5 h-3.5" />
-                </span>
+                {todayNewsCount > 0 && (
+                  <span className="text-[11px] text-white/72 tabular-nums">
+                    {todayNewsCount} publicações hoje
+                  </span>
+                )}
               </div>
 
-              <div className="relative z-10 mt-auto pt-7">
-                <h2 className="font-display text-2xl sm:text-[1.6rem] font-medium leading-[1.08] text-white group-hover:text-accent transition-colors drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+              <div className="relative z-10 mt-auto pt-5 max-w-md">
+                <h2 className="font-sans text-[1.4rem] sm:text-[1.6rem] font-medium leading-[1.15] tracking-[-0.025em] text-white transition-colors duration-300 group-hover:text-[#e8ff9c]">
                   Notícias do Mundo Canábico
                 </h2>
-                <p className="mt-1.5 text-xs text-white/82 leading-relaxed line-clamp-2">
-                  Mais de 30 portais e radares do Brasil e do mundo em tempo real.
+                <p className="mt-1.5 text-[13px] font-light text-white/70 leading-relaxed">
+                  Mais de 30 portais, grande imprensa e estudos PubMed do Brasil e do
+                  mundo em português.
                 </p>
-                <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs font-medium text-white/92 group-hover:text-accent transition-colors">
+                <div className="mt-4 inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-white/90 group-hover:text-[#d6f972] transition-colors">
                   <span>Abrir redação agora</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="w-4 h-4 text-[#d6f972] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
-            </LiquidWaterCard>
+            </AtelierCard>
           </div>
+        </section>
 
-          {/* Unified Sequential Liquid Glass Grid (04–09 directly following 01–03 on Mobile & Desktop) */}
-          <div className="relative z-10 mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {ecosystemCards.map((card, idx) => renderEcosystemCard(card, idx))}
+        {/* Quiet Editorial Section Divider */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.3, ease: LUXURY_EASE }}
+          className="mt-10 sm:mt-12 mb-5 flex items-center justify-between gap-4 border-t border-white/[0.08] pt-6"
+        >
+          <div className="flex items-baseline gap-3">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-normal tracking-[-0.015em] text-white">
+              Curadoria &amp; Ecossistema
+            </h2>
+            <span className="hidden sm:inline text-xs font-light text-white/48">
+              Parceiros selecionados em nutrição, extração, genética e cultura
+            </span>
           </div>
-
-          {/* Quiet Glass Footer Strip */}
-          <div className="relative z-10 mt-4 sm:mt-5 pt-3.5 border-t border-white/12 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/74">
-            <div className="flex items-center gap-2 text-center sm:text-left">
-              <span className="font-display text-base font-semibold tracking-[0.08em] text-white">
-                {BRAND.shortName}
-              </span>
-              <span aria-hidden="true" className="text-white/35">
-                ·
-              </span>
-              <span>ANVISA RDC nº 660/2022 · LGPD · CFM</span>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <a
-                href={BRAND.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-white/80 hover:text-accent transition-colors whitespace-nowrap"
-              >
-                <Instagram className="w-3.5 h-3.5 text-accent" />
-                <span>{BRAND.instagramHandle}</span>
-              </a>
-              <a
-                href={BRAND.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-white/80 hover:text-accent transition-colors whitespace-nowrap"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-accent" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
-          </div>
+          <span className="text-xs text-white/42 tabular-nums whitespace-nowrap">
+            04 — 09
+          </span>
         </motion.div>
+
+        {/* ACT 2: Asymmetric Editorial Gallery (5/7, 7/5, 6/6) */}
+        <section
+          aria-label="Curadoria e Ecossistema"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5"
+        >
+          {ecosystemCards.map((card, idx) => (
+            <AtelierCard
+              key={card.id}
+              as={card.href ? "a" : "button"}
+              href={card.href}
+              onClick={card.href ? undefined : () => setActiveDetailKey(card.id)}
+              delayIndex={3 + idx}
+              className={`${card.spanClass} group text-left rounded-[20px] overflow-hidden min-h-[212px] sm:min-h-[228px] flex flex-col justify-between p-5 sm:p-6 cursor-pointer`}
+            >
+              <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+                {card.isVideo ? (
+                  <CardBackgroundVideo
+                    videoSrc={PORTAL_MEDIA.extractionVideo}
+                    posterImage={PORTAL_MEDIA.extractionRig}
+                  />
+                ) : (
+                  <img
+                    src={card.image}
+                    alt=""
+                    className={`w-full h-full object-cover ${card.imgPos} opacity-80 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] group-hover:opacity-92 pointer-events-none select-none`}
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#040806]/96 via-[#050b08]/64 to-[#040906]/24" />
+              </div>
+
+              <div className="relative z-10 flex items-center justify-between gap-3 text-[11.5px] text-white/70">
+                <span className="truncate">
+                  <span className="text-[#d6f972] tabular-nums mr-2">{card.index}</span>
+                  {card.category}
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-white/45 group-hover:text-[#d6f972] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
+              </div>
+
+              <div className="relative z-10 mt-auto pt-10 max-w-lg">
+                <h3 className="font-sans text-[1.18rem] sm:text-[1.32rem] font-medium leading-[1.18] tracking-[-0.022em] text-white transition-colors duration-300 group-hover:text-[#e8ff9c]">
+                  {card.title}
+                </h3>
+                <p className="mt-1.5 text-[12.5px] sm:text-[13px] font-light text-white/70 leading-relaxed line-clamp-2">
+                  {card.desc}
+                </p>
+                <div className="mt-3.5 flex items-center gap-2 text-xs font-medium text-white/80 group-hover:text-[#d6f972] transition-colors">
+                  <span>{card.cta}</span>
+                  <span
+                    aria-hidden="true"
+                    className="block h-px w-5 bg-white/30 group-hover:w-8 group-hover:bg-[#d6f972] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  />
+                </div>
+              </div>
+            </AtelierCard>
+          ))}
+        </section>
+
+        {/* Quiet Editorial Footer */}
+        <footer className="mt-10 sm:mt-12 pt-5 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1">
+            <span className="font-display text-sm tracking-[0.12em] text-white/85">
+              {BRAND.shortName}
+            </span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span>ANVISA RDC nº 660/2022</span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span>LGPD</span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <span>CFM</span>
+          </div>
+
+          <div className="flex items-center gap-5">
+            <a
+              href={BRAND.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-white/65 hover:text-[#d6f972] transition-colors whitespace-nowrap"
+            >
+              <Instagram className="w-3.5 h-3.5" />
+              <span>{BRAND.instagramHandle}</span>
+            </a>
+            <a
+              href={BRAND.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-white/65 hover:text-[#d6f972] transition-colors whitespace-nowrap"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </footer>
       </div>
 
-      {/* Liquid Glass Curated Detail Modal for Verticals 04–08 */}
+      {/* Curated Vertical Detail Sheet for 04–08 */}
       <AnimatePresence>
         {activeDetail && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.24, ease: LUXURY_EASE }}
             onClick={() => setActiveDetailKey(null)}
-            className="fixed inset-0 z-[80] bg-black/68 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-[80] bg-black/74 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
           >
             <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.38, ease: LUXURY_EASE }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent
               className={`mecura-liquid-sheet relative w-full ${
                 activeDetail.products ? "max-w-2xl" : "max-w-xl"
-              } max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[28px] text-white my-auto`}
+              } max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[24px] text-white my-auto`}
             >
-              {/* Visual Artwork Header Inside Modal */}
-              <div className="relative h-48 sm:h-56 w-full overflow-hidden bg-[#06110a] shrink-0">
+              {/* Photographic Header */}
+              <div className="relative h-52 sm:h-60 w-full overflow-hidden bg-[#06100a] shrink-0">
                 <img
                   src={activeDetail.heroImage}
                   alt={activeDetail.title}
                   className={`w-full h-full object-cover ${activeDetail.heroPosition ?? "object-center"}`}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#08160d] via-[#08160d]/35 to-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08120c] via-[#08120c]/30 to-black/25" />
 
                 {activeDetail.partnerBadgeImage && (
-                  <div className="absolute bottom-3.5 left-5 flex items-center gap-2.5 bg-black/65 backdrop-blur-md border border-white/18 rounded-xl px-2.5 py-1.5">
+                  <div className="absolute bottom-4 left-6 flex items-center gap-2.5 bg-black/65 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5">
                     <img
                       src={activeDetail.partnerBadgeImage}
                       alt={activeDetail.partnerBadgeLabel ?? ""}
-                      className="w-8 h-8 rounded-lg object-cover"
+                      className="w-7 h-7 rounded-lg object-cover"
                     />
-                    <span className="text-xs font-semibold text-white">
+                    <span className="text-xs font-medium text-white">
                       {activeDetail.partnerBadgeLabel}
                     </span>
                   </div>
@@ -990,47 +979,53 @@ export function GlassEntryPortal({
                   type="button"
                   onClick={() => setActiveDetailKey(null)}
                   aria-label="Fechar detalhes"
-                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/22 flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer"
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/85 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-6 sm:p-7 pt-5">
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-accent">
-                  {activeDetail.index} · {activeDetail.kicker}
+              <div className="p-6 sm:p-8 pt-5">
+                <p className="text-xs text-white/60">
+                  <span className="text-[#d6f972] tabular-nums mr-2">
+                    {activeDetail.index}
+                  </span>
+                  {activeDetail.partner}
                 </p>
 
-                <h3 className="mt-2 font-display text-2xl sm:text-[1.95rem] font-medium leading-[1.08] text-white">
+                <h3 className="mt-2 font-sans text-2xl sm:text-[1.75rem] font-medium leading-[1.15] tracking-[-0.025em] text-white">
                   {activeDetail.title}
                 </h3>
 
-                <p className="mt-2 text-xs sm:text-sm text-white/86 font-medium leading-relaxed">
+                <p className="mt-2.5 text-[13.5px] sm:text-sm text-white/82 font-normal leading-relaxed">
                   {activeDetail.subtitle}
                 </p>
 
-                <p className="mt-2.5 text-xs sm:text-sm text-white/74 leading-relaxed">
+                <p className="mt-2.5 text-[13px] sm:text-sm font-light text-white/65 leading-relaxed">
                   {activeDetail.description}
                 </p>
 
                 {activeDetail.products && activeDetail.products.length > 0 && (
-                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-white/12 pt-4">
+                  <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/[0.09] pt-5">
                     {activeDetail.products.map((prod) => (
                       <div
                         key={prod.name}
-                        className="rounded-2xl bg-white/[0.04] border border-white/12 p-4 space-y-2"
+                        className="rounded-2xl bg-white/[0.03] border border-white/[0.09] p-4 space-y-2"
                       >
-                        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-                          {prod.badge}
+                        <p className="text-[11px] text-white/58">
+                          <span className="text-[#d6f972] tabular-nums mr-1.5">
+                            {prod.index}
+                          </span>
+                          {prod.category}
                         </p>
-                        <h4 className="font-display text-lg font-medium text-white leading-tight">
+                        <h4 className="font-sans text-base font-semibold tracking-[-0.015em] text-white leading-tight">
                           {prod.name}
                         </h4>
                         <div className="space-y-2 pt-0.5">
                           {prod.paragraphs.map((para) => (
                             <p
                               key={para}
-                              className="text-xs text-white/78 leading-relaxed"
+                              className="text-xs font-light text-white/74 leading-relaxed"
                             >
                               {para}
                             </p>
@@ -1041,15 +1036,13 @@ export function GlassEntryPortal({
                   </div>
                 )}
 
-                <ul className="mt-4 space-y-2 border-t border-white/12 pt-4">
+                <ul className="mt-5 space-y-2.5 border-t border-white/[0.09] pt-5">
                   {activeDetail.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-xs sm:text-[13px] text-white/85 leading-relaxed"
+                      className="flex items-start gap-2.5 text-xs sm:text-[13px] font-light text-white/80 leading-relaxed"
                     >
-                      <span className="mt-0.5 w-4 h-4 rounded-full bg-accent/18 border border-accent/45 flex items-center justify-center shrink-0">
-                        <Check className="w-2.5 h-2.5 text-accent" />
-                      </span>
+                      <Check className="mt-0.5 w-3.5 h-3.5 text-[#d6f972] shrink-0" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -1071,9 +1064,9 @@ export function GlassEntryPortal({
                       href={activeDetail.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/20 text-xs font-medium text-white transition-colors whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.14] text-xs font-medium text-white transition-colors whitespace-nowrap"
                     >
-                      <Instagram className="w-3.5 h-3.5 text-accent shrink-0" />
+                      <Instagram className="w-3.5 h-3.5 text-[#d6f972] shrink-0" />
                       <span>{activeDetail.instagramHandle}</span>
                     </a>
                   )}
@@ -1085,10 +1078,10 @@ export function GlassEntryPortal({
                       setActiveDetailKey(null);
                       onEnterSection(target);
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/16 border border-white/20 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.14] text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>{activeDetail.siteSectionLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-accent shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#d6f972] shrink-0" />
                   </button>
                 </div>
               </div>

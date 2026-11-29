@@ -2,7 +2,7 @@
 
 @theme {
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Botanical Obsidian Palette (60-30-10) */
@@ -360,16 +360,16 @@ video::-webkit-media-controls-start-playback-button {
     0 0 26px rgba(196, 255, 26, 0.4);
 }
 
-/* --- Botanical Liquid Glass Entry Gateway --- */
+/* --- Architectural Botanical Atelier Portal Surfaces --- */
 @keyframes mecura-canopy-drift {
   0% {
-    transform: translate3d(0, 0, 0) scale(1.04);
+    transform: translate3d(0, 0, 0) scale(1.03);
   }
   50% {
-    transform: translate3d(-1.4%, -1.2%, 0) scale(1.1);
+    transform: translate3d(-1.1%, -0.9%, 0) scale(1.08);
   }
   100% {
-    transform: translate3d(0, 0, 0) scale(1.04);
+    transform: translate3d(0, 0, 0) scale(1.03);
   }
 }
 
@@ -378,123 +378,75 @@ video::-webkit-media-controls-start-playback-button {
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  animation: mecura-canopy-drift 22s ease-in-out infinite;
+  animation: mecura-canopy-drift 28s ease-in-out infinite;
 }
 
-.mecura-liquid-stage {
+.mecura-portal-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+.mecura-atelier-card {
   position: relative;
   background: linear-gradient(
-    148deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(218, 255, 160, 0.05) 26%,
-    rgba(10, 26, 15, 0.36) 64%,
-    rgba(6, 16, 10, 0.56) 100%
+    165deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(11, 19, 14, 0.78) 45%,
+    rgba(6, 11, 8, 0.92) 100%
   );
-  backdrop-filter: blur(26px) saturate(168%) brightness(1.04);
-  -webkit-backdrop-filter: blur(26px) saturate(168%) brightness(1.04);
-  border: 1px solid rgba(236, 255, 214, 0.28);
+  border: 1px solid rgba(244, 248, 245, 0.095);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.46),
-    inset 1px 0 0 rgba(232, 255, 198, 0.22),
-    inset 0 -1px 0 rgba(196, 255, 26, 0.16),
-    0 40px 96px -24px rgba(2, 10, 5, 0.82);
-}
-
-.mecura-liquid-clock {
-  background: linear-gradient(
-    160deg,
-    rgba(18, 42, 24, 0.56) 0%,
-    rgba(8, 22, 13, 0.38) 100%
-  );
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid rgba(234, 255, 210, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 12px 28px -12px rgba(2, 10, 5, 0.55);
-}
-
-.mecura-liquid-card {
-  position: relative;
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(255, 255, 255, 0.045) 45%,
-    rgba(8, 22, 13, 0.38) 100%
-  );
-  backdrop-filter: blur(18px) saturate(155%);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  border: 1px solid rgba(236, 255, 216, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(196, 255, 26, 0.08),
-    0 16px 38px -16px rgba(2, 10, 5, 0.56);
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 24px 60px -28px rgba(0, 0, 0, 0.78);
   transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease,
-    box-shadow 240ms ease,
-    background-color 220ms ease;
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mecura-liquid-card:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: rgba(196, 255, 26, 0.5);
+.mecura-atelier-card:hover {
+  border-color: rgba(216, 248, 120, 0.34);
   box-shadow:
-    inset 0 1px 0 rgba(242, 255, 200, 0.5),
-    0 22px 46px -14px rgba(2, 10, 5, 0.7),
-    0 0 28px -8px rgba(196, 255, 26, 0.28);
+    inset 0 1px 0 rgba(235, 255, 192, 0.22),
+    0 32px 72px -24px rgba(0, 0, 0, 0.88);
 }
 
-.mecura-liquid-card:active {
-  transform: scale(0.985);
-}
-
-.mecura-liquid-card-accent {
+.mecura-atelier-card-featured {
   position: relative;
   background: linear-gradient(
-    148deg,
-    rgba(196, 255, 26, 0.24) 0%,
-    rgba(196, 255, 26, 0.09) 42%,
-    rgba(10, 28, 15, 0.54) 100%
+    152deg,
+    rgba(196, 255, 26, 0.085) 0%,
+    rgba(13, 25, 17, 0.86) 46%,
+    rgba(6, 12, 8, 0.96) 100%
   );
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
-  border: 1px solid rgba(196, 255, 26, 0.54);
+  border: 1px solid rgba(196, 255, 26, 0.26);
   box-shadow:
-    inset 0 1.5px 0 rgba(238, 255, 186, 0.58),
-    0 20px 48px -14px rgba(2, 10, 5, 0.65),
-    0 0 36px -8px rgba(196, 255, 26, 0.32);
+    inset 0 1px 0 rgba(232, 255, 178, 0.24),
+    0 28px 68px -26px rgba(0, 0, 0, 0.85);
   transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease,
-    box-shadow 240ms ease;
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mecura-liquid-card-accent:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: rgba(216, 255, 92, 0.8);
+.mecura-atelier-card-featured:hover {
+  border-color: rgba(212, 255, 96, 0.52);
   box-shadow:
-    inset 0 1.5px 0 rgba(245, 255, 210, 0.72),
-    0 24px 52px -14px rgba(2, 10, 5, 0.72),
-    0 0 46px -6px rgba(196, 255, 26, 0.45);
-}
-
-.mecura-liquid-card-accent:active {
-  transform: scale(0.985);
+    inset 0 1px 0 rgba(242, 255, 204, 0.34),
+    0 34px 76px -22px rgba(0, 0, 0, 0.9);
 }
 
 .mecura-liquid-sheet {
   background: linear-gradient(
-    155deg,
-    rgba(22, 46, 28, 0.76) 0%,
-    rgba(8, 20, 12, 0.88) 100%
+    160deg,
+    rgba(15, 26, 19, 0.94) 0%,
+    rgba(7, 13, 9, 0.98) 100%
   );
-  backdrop-filter: blur(32px) saturate(165%);
-  -webkit-backdrop-filter: blur(32px) saturate(165%);
-  border: 1px solid rgba(234, 255, 210, 0.28);
+  backdrop-filter: blur(36px) saturate(145%);
+  -webkit-backdrop-filter: blur(36px) saturate(145%);
+  border: 1px solid rgba(244, 248, 245, 0.14);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
-    0 36px 90px -18px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 40px 100px -20px rgba(0, 0, 0, 0.92);
 }
 
 /* --- Liquid Water Ripple & Caustic Surface Physics --- */
