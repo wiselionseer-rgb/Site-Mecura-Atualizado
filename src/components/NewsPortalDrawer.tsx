@@ -4,6 +4,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Calendar,
+  Check,
   Clock,
   ExternalLink,
   FlaskConical,
@@ -11,8 +12,10 @@ import {
   Newspaper,
   RefreshCw,
   Search,
+  Share2,
   X,
 } from "lucide-react";
+import { buildNewsUrlPath, copyOrShareUrl } from "../utils/shareLink";
 import {
   DEEP_SEARCH_SUGGESTIONS,
   NEWS_DATE_PERIODS,
@@ -33,7 +36,14 @@ interface NewsPortalDrawerProps {
   sourcesMeta?: MonitoredSourceMeta[];
   todayCount?: number;
   activeTopic: NewsTopicKey;
+  initialPeriod?: NewsDatePeriod;
+  initialQuery?: string;
   articleReaderOpen?: boolean;
+  onRouteStateChange?: (state: {
+    topic: NewsTopicKey;
+    period: NewsDatePeriod;
+    query: string;
+  }) => void;
   onSelectTopicAndJump: (
     topic: NewsTopicKey,
     query?: string,
@@ -117,15 +127,18 @@ export function NewsPortalDrawer({
   sourcesMeta = [],
   todayCount = 0,
   activeTopic,
+  initialPeriod = "todos",
+  initialQuery = "",
   articleReaderOpen = false,
+  onRouteStateChange,
   onSelectTopicAndJump,
   onSelectSourceAndJump,
   onRefreshToday,
   onOpenArticle,
 }: NewsPortalDrawerProps) {
   const [previewTopic, setPreviewTopic] = useState<NewsTopicKey>(activeTopic);
-  const [localQuery, setLocalQuery] = useState("");
-  const [datePeriod, setDatePeriod] = useState<NewsDatePeriod>("todos");
+  const [localQuery, setLocalQuery] = useState(initialQuery);
+  const [datePeriod, setDatePeriod] = useState<NewsDatePeriod>(initialPeriod);
   const [exactDate, setExactDate] = useState("");
   const [sortOrder, setSortOrder] = useState<NewsSortOrder>("relevancia");
   const [liveMatches, setLiveMatches] = useState<NewsArticle[] | null>(null);
@@ -133,6 +146,7 @@ export function NewsPortalDrawer({
   const [pubmedMatchCount, setPubmedMatchCount] = useState<number>(0);
   const [searchingLive, setSearchingLive] = useState(false);
   const [refreshingToday, setRefreshingToday] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [imageStage, setImageStage] = useState<Record<string, "proxy" | "failed">>({});
   const [visibleCount, setVisibleCount] = useState(18);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -162,9 +176,39 @@ export function NewsPortalDrawer({
   useEffect(() => {
     if (open && !wasOpenRef.current) {
       setPreviewTopic(activeTopic);
+      if (initialPeriod !== "todos") setDatePeriod(initialPeriod);
+      if (initialQuery) setLocalQuery(initialQuery);
     }
     wasOpenRef.current = open;
-  }, [open, activeTopic]);
+  }, [open, activeTopic, initialPeriod, initialQuery]);
+
+  // Keep browser address bar synced with active News Portal topic, period & query
+  useEffect(() => {
+    if (!open || articleReaderOpen) return;
+    onRouteStateChange?.({
+      topic: previewTopic,
+      period: datePeriod,
+      query: localQuery,
+    });
+  }, [open, articleReaderOpen, previewTopic, datePeriod, localQuery, onRouteStateChange]);
+
+  const handleShareNewsView = async () => {
+    const sharePath = buildNewsUrlPath({
+      topic: previewTopic,
+      period: datePeriod,
+      query: localQuery,
+    });
+    const topicLabel = NEWS_TOPIC_MAP[previewTopic]?.label || "Notícias";
+    const result = await copyOrShareUrl({
+      pathOrUrl: sharePath,
+      title: `Mecura News — ${topicLabel}`,
+      text: "Acompanhe as notícias de Cannabis Medicinal do Brasil e do mundo em tempo real no Instituto Mecura.",
+    });
+    if (result === "copied" || result === "shared") {
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -430,18 +474,57 @@ export function NewsPortalDrawer({
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Fechar portal de notícias"
-                    className="md:hidden w-9 h-9 rounded-full border border-border-strong bg-background flex items-center justify-center text-text-primary cursor-pointer shrink-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  <div className="md:hidden flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleShareNewsView}
+                      aria-label="Copiar link direto das notícias"
+                      className="inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-border-strong bg-background text-xs font-medium text-text-primary hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {linkCopied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-accent" />
+                          <span className="text-accent">Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="w-3.5 h-3.5 text-accent" />
+                          <span>Link</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      aria-label="Fechar portal de notícias"
+                      className="w-9 h-9 rounded-full border border-border-strong bg-background flex items-center justify-center text-text-primary cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
-                {/* Right: Atualizar Hoje + Jump to Full Portal + Close */}
-                <div className="hidden md:flex md:col-span-4 order-3 items-center justify-end gap-2.5">
+                {/* Right: Copiar Link + Atualizar Hoje + Jump to Full Portal + Close */}
+                <div className="hidden md:flex md:col-span-4 order-3 items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={handleShareNewsView}
+                    title="Copiar link direto desta página de notícias"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-border-strong bg-background text-text-primary text-xs font-medium hover:border-accent hover:text-accent transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {linkCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-accent" />
+                        <span className="text-accent">Link copiado</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3.5 h-3.5 text-accent" />
+                        <span>Compartilhar</span>
+                      </>
+                    )}
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleTodayQuickRefresh}

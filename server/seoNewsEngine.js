@@ -678,6 +678,16 @@ function buildOrgPublisherRef(baseUrl) {
   };
 }
 
+const CRAWLER_UA_PATTERN =
+  /(googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex|sogou|exabot|facebot|facebookexternalhit|whatsapp|twitterbot|linkedinbot|telegrambot|slackbot|discordbot|applebot|pinterest|perplexitybot|oai-searchbot|gptbot|claudebot|google-extended|semrushbot|ahrefsbot|mj12bot|dotbot|rogerbot|embedly|quora link preview|outbrain|vkshare|w3c_validator|curl\/|wget\/|python-requests|node-fetch|undici|lighthouse)/i;
+
+function isCrawlerOrPreviewRequest(req) {
+  if (String(req.query?.ssr || "") === "1") return true;
+  const ua = String(req.headers["user-agent"] || "");
+  if (!ua) return true;
+  return CRAWLER_UA_PATTERN.test(ua);
+}
+
 export function registerSeoNewsRoutes(app, { getNewsFeed, resolveCanonicalBaseUrl }) {
   async function loadLiveArticles() {
     const feed = await getNewsFeed(false);
@@ -687,6 +697,39 @@ export function registerSeoNewsRoutes(app, { getNewsFeed, resolveCanonicalBaseUr
       updatedAt: feed?.updatedAt || new Date().toISOString(),
     };
   }
+
+  // Direct JSON lookup for client-side deep linking (/noticias/:slug)
+  app.get("/api/news/by-slug/:slug", async (req, res) => {
+    try {
+      const requestedSlug = String(req.params.slug || "").trim().toLowerCase();
+      if (!requestedSlug) return res.status(400).json({ error: "Slug inválido" });
+
+      const { articles } = await loadLiveArticles();
+      let article =
+        articles.find((a) => (a.slug || makeArticleSlug(a)) === requestedSlug) ||
+        slugToArticle.get(requestedSlug);
+
+      if (!article) {
+        const suffixMatch = requestedSlug.match(/-([a-z0-9]{6})$/);
+        if (suffixMatch) {
+          const canonicalSlug = shortIdToSlug.get(suffixMatch[1]);
+          if (canonicalSlug) {
+            article =
+              articles.find((a) => (a.slug || makeArticleSlug(a)) === canonicalSlug) ||
+              slugToArticle.get(canonicalSlug);
+          }
+        }
+      }
+
+      if (!article) {
+        return res.status(404).json({ error: "Matéria não encontrada" });
+      }
+      res.setHeader("Cache-Control", "public, max-age=120");
+      return res.status(200).json({ article });
+    } catch {
+      return res.status(500).json({ error: "Erro ao localizar matéria" });
+    }
+  });
 
   // 1. /robots.txt (Googlebot, Bingbot + AI Search bots + Both Sitemaps)
   app.get("/robots.txt", (req, res) => {
@@ -915,8 +958,9 @@ ${items}
     return res.status(200).send(content);
   });
 
-  // 6. SSR Main News Hub (/noticias) — supports ?q= for Google SearchAction
-  app.get("/noticias", async (req, res) => {
+  // 6. SSR Main News Hub (/noticias) — serves SSR to crawlers/social bots, interactive SPA to human browsers
+  app.get("/noticias", async (req, res, next) => {
+    if (!isCrawlerOrPreviewRequest(req)) return next();
     const baseUrl = resolveCanonicalBaseUrl(req);
     const q = String(req.query.q || "").trim();
     const { articles, updatedAt } = await loadLiveArticles();
@@ -1028,7 +1072,8 @@ ${items}
   });
 
   // 7. SSR Thematic SEO Hub Pages (/noticias/tema/:topicKey)
-  app.get("/noticias/tema/:topicKey", async (req, res) => {
+  app.get("/noticias/tema/:topicKey", async (req, res, next) => {
+    if (!isCrawlerOrPreviewRequest(req)) return next();
     const topicKey = String(req.params.topicKey || "").toLowerCase();
     const topic = SEO_TOPIC_CONFIG[topicKey];
     if (!topic) {
@@ -1128,7 +1173,8 @@ ${items}
   });
 
   // 8. SSR Individual News Article Page (/noticias/:slug)
-  app.get("/noticias/:slug", async (req, res) => {
+  app.get("/noticias/:slug", async (req, res, next) => {
+    if (!isCrawlerOrPreviewRequest(req)) return next();
     const requestedSlug = String(req.params.slug || "").trim().toLowerCase();
     const baseUrl = resolveCanonicalBaseUrl(req);
     const { articles } = await loadLiveArticles();

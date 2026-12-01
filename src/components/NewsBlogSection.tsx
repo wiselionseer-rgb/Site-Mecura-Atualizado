@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
   Calendar,
+  Check,
   Clock,
   ExternalLink,
   FlaskConical,
@@ -11,10 +12,12 @@ import {
   Newspaper,
   RefreshCw,
   Search,
+  Share2,
   Sparkles,
   X,
 } from "lucide-react";
 import { BRAND } from "../data/mecuraContent";
+import { copyOrShareUrl, getArticleSeoPath } from "../utils/shareLink";
 import {
   DEEP_SEARCH_SUGGESTIONS,
   NEWS_DATE_PERIODS,
@@ -47,6 +50,7 @@ interface NewsBlogSectionProps {
   externalSelectedArticle: NewsArticle | null;
   onClearExternalArticle: () => void;
   onArticleReaderChange?: (open: boolean) => void;
+  onActiveArticleChange?: (article: NewsArticle | null) => void;
   onFeedSynced?: (
     articles: NewsArticle[],
     topicCounts: Record<string, number>,
@@ -177,6 +181,7 @@ export function NewsBlogSection({
   externalSelectedArticle,
   onClearExternalArticle,
   onArticleReaderChange,
+  onActiveArticleChange,
   onFeedSynced,
 }: NewsBlogSectionProps) {
   const [baseArticles, setBaseArticles] = useState<NewsArticle[]>([]);
@@ -199,6 +204,7 @@ export function NewsBlogSection({
   const [searchingDeep, setSearchingDeep] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
+  const [articleLinkCopied, setArticleLinkCopied] = useState(false);
   const [loadingDeepArticle, setLoadingDeepArticle] = useState(false);
   const [imageStage, setImageStage] = useState<Record<string, "proxy" | "failed">>({});
   const deepAbortRef = useRef<AbortController | null>(null);
@@ -461,6 +467,8 @@ export function NewsBlogSection({
 
   useEffect(() => {
     onArticleReaderChange?.(Boolean(selectedArticle));
+    onActiveArticleChange?.(selectedArticle);
+    setArticleLinkCopied(false);
     if (!selectedArticle) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -472,7 +480,21 @@ export function NewsBlogSection({
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [selectedArticle, onArticleReaderChange]);
+  }, [selectedArticle, onArticleReaderChange, onActiveArticleChange]);
+
+  const handleShareSelectedArticle = async () => {
+    if (!selectedArticle) return;
+    const seoPath = getArticleSeoPath(selectedArticle);
+    const result = await copyOrShareUrl({
+      pathOrUrl: seoPath,
+      title: selectedArticle.title,
+      text: selectedArticle.summary || selectedArticle.title,
+    });
+    if (result === "copied" || result === "shared") {
+      setArticleLinkCopied(true);
+      window.setTimeout(() => setArticleLinkCopied(false), 2400);
+    }
+  };
 
   const activeSourceMeta = useMemo(
     () => (activeSourceId ? sourcesMeta.find((s) => s.id === activeSourceId) || null : null),
@@ -1503,14 +1525,34 @@ export function NewsBlogSection({
                     </p>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedArticle(null)}
-                  aria-label="Fechar leitura"
-                  className="w-9 h-9 rounded-full border border-border bg-background flex items-center justify-center text-text-secondary hover:text-text-primary shrink-0 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleShareSelectedArticle}
+                    aria-label="Copiar link direto desta notícia"
+                    className="inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-border-strong bg-background text-xs font-medium text-text-primary hover:border-accent hover:text-accent transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {articleLinkCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-accent" />
+                        <span className="text-accent">Link copiado</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3.5 h-3.5 text-accent" />
+                        <span className="hidden sm:inline">Compartilhar</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArticle(null)}
+                    aria-label="Fechar leitura"
+                    className="w-9 h-9 rounded-full border border-border bg-background flex items-center justify-center text-text-secondary hover:text-text-primary shrink-0 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <div

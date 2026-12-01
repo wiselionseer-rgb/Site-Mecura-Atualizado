@@ -16,8 +16,20 @@ function cancelPendingScrollCorrections() {
   }
 }
 
-export function scrollToSection(elementId: string, offsetPx = -80) {
+export function scrollToSection(elementId: string, offsetPx = -80, syncUrl = true) {
   cancelPendingScrollCorrections();
+
+  // Keep browser address bar shareable for any section of the site
+  if (syncUrl && typeof window !== "undefined" && elementId) {
+    const targetUrl = `/site#${elementId}`;
+    if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+      try {
+        window.history.replaceState(null, "", targetUrl);
+      } catch {
+        // ignore sandboxed history errors
+      }
+    }
+  }
 
   // Ensure no modal/drawer scroll lock blocks the jump
   if (document.body.style.overflow === "hidden") {

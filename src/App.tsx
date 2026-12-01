@@ -53,6 +53,11 @@ import {
   type InteractivePopupPayload,
 } from "./components/InteractivePopupModal";
 import { GlassEntryPortal } from "./components/GlassEntryPortal";
+import {
+  buildNewsUrlPath,
+  getArticleSeoPath,
+  parseAppRoute,
+} from "./utils/shareLink";
 
 /* --- Parallax Photographic Frame (Unboxed Editorial) --- */
 
@@ -1548,16 +1553,28 @@ function FloatingWhatsApp() {
 /* --- App Root --- */
 
 export default function App() {
-  const [showEntryPortal, setShowEntryPortal] = useState(true);
+  const initialRoute = React.useMemo(() => parseAppRoute(), []);
+  const [showEntryPortal, setShowEntryPortal] = useState(
+    initialRoute.mode === "portal"
+  );
+  const [activeCuradoriaKey, setActiveCuradoriaKey] = useState<string | null>(
+    initialRoute.curadoriaId
+  );
   const [activeModal, setActiveModal] = useState<ModalContentKey | null>(null);
   const [activePopup, setActivePopup] = useState<InteractivePopupPayload | null>(null);
-  const [newsPortalOpen, setNewsPortalOpen] = useState(false);
-  const [activeNewsTopic, setActiveNewsTopic] = useState<NewsTopicKey>("inicio");
+  const [newsPortalOpen, setNewsPortalOpen] = useState(
+    initialRoute.mode === "noticias"
+  );
+  const [activeNewsTopic, setActiveNewsTopic] = useState<NewsTopicKey>(
+    initialRoute.topic
+  );
   const [activeNewsSourceId, setActiveNewsSourceId] = useState<string | null>(null);
-  const [newsDatePeriod, setNewsDatePeriod] = useState<NewsDatePeriod>("todos");
+  const [newsDatePeriod, setNewsDatePeriod] = useState<NewsDatePeriod>(
+    initialRoute.period
+  );
   const [newsExactDate, setNewsExactDate] = useState<string>("");
   const [newsSortOrder, setNewsSortOrder] = useState<NewsSortOrder>("destaques");
-  const [newsSearchQuery, setNewsSearchQuery] = useState("");
+  const [newsSearchQuery, setNewsSearchQuery] = useState(initialRoute.query);
   const [newsSearchTrigger, setNewsSearchTrigger] = useState(0);
   const [todayRefreshTrigger, setTodayRefreshTrigger] = useState(0);
   const [sharedNewsArticles, setSharedNewsArticles] = useState<NewsArticle[]>([]);
@@ -1565,7 +1582,18 @@ export default function App() {
   const [sharedSourcesMeta, setSharedSourcesMeta] = useState<MonitoredSourceMeta[]>([]);
   const [sharedTodayCount, setSharedTodayCount] = useState<number>(0);
   const [externalArticle, setExternalArticle] = useState<NewsArticle | null>(null);
+  const [activeOpenArticle, setActiveOpenArticle] = useState<NewsArticle | null>(null);
   const [articleReaderOpen, setArticleReaderOpen] = useState(false);
+  const [drawerRouteState, setDrawerRouteState] = useState<{
+    topic: NewsTopicKey;
+    period: NewsDatePeriod;
+    query: string;
+  }>({
+    topic: initialRoute.topic,
+    period: initialRoute.period,
+    query: initialRoute.query,
+  });
+  const pendingArticleSlugRef = useRef<string | null>(initialRoute.articleSlug);
 
   useEffect(() => {
     if (showEntryPortal) {
@@ -1578,42 +1606,167 @@ export default function App() {
     };
   }, [showEntryPortal]);
 
-  // Dynamic canonical & social URL sync for preview/production domains
+  // If visitor opened a direct section URL (e.g. /site#planos or /#associacoes), scroll right to it
+  useEffect(() => {
+    if (initialRoute.mode === "site" && initialRoute.sectionHash) {
+      const targetId = initialRoute.sectionHash;
+      const timer = window.setTimeout(() => {
+        scrollToSection(targetId, -80, false);
+      }, 160);
+      return () => window.clearTimeout(timer);
+    }
+  }, [initialRoute]);
+
+  // If visitor opened a direct news article URL (/noticias/:slug), fetch & open that exact article immediately
+  useEffect(() => {
+    const slug = pendingArticleSlugRef.current;
+    if (!slug) return;
+    let cancelled = false;
+
+    const fromFeed = sharedNewsArticles.find(
+      (a) => a.slug === slug || getArticleSeoPath(a) === `/noticias/${slug}`
+    );
+    if (fromFeed) {
+      pendingArticleSlugRef.current = null;
+      setExternalArticle(fromFeed);
+      return;
+    }
+
+    fetch(`/api/news/by-slug/${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (cancelled || !payload?.article) return;
+        pendingArticleSlugRef.current = null;
+        setExternalArticle(payload.article as NewsArticle);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sharedNewsArticles]);
+
+  // Live Address Bar + Document Title + Canonical/OG URL Synchronization
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const { protocol, hostname, origin, pathname } = window.location;
+    const { protocol, hostname, origin, pathname, search, hash } = window.location;
     if (protocol !== "https:" && protocol !== "http:") return;
-    if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(hostname)) return;
 
-    const cleanUrl = `${origin}${pathname === "/" ? "/" : pathname.replace(/\/+$/, "")}`;
-    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (canonical) canonical.href = cleanUrl;
+    let nextUrl = "/";
+    let nextTitle = "Instituto Mecura | Medicina Canabinoide Integrativa";
 
-    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (ogUrl) ogUrl.content = cleanUrl;
+    if (activeOpenArticle) {
+      nextUrl = getArticleSeoPath(activeOpenArticle);
+      nextTitle = `${activeOpenArticle.title} | Mecura News — Instituto Mecura`;
+    } else if (newsPortalOpen) {
+      if (pendingArticleSlugRef.current) {
+        nextUrl = `/noticias/${pendingArticleSlugRef.current}`;
+      } else {
+        nextUrl = buildNewsUrlPath(drawerRouteState);
+      }
+      nextTitle = "Notícias do Mundo Canábico | Mecura News — Instituto Mecura";
+    } else if (showEntryPortal) {
+      nextUrl = activeCuradoriaKey ? `/curadoria/${activeCuradoriaKey}` : "/";
+    } else {
+      nextUrl = hash ? `/site${hash}` : "/site";
+    }
 
-    const absoluteHeroImage = `${origin}/hero-oil-still.jpg`;
-    const ogImg = document.querySelector<HTMLMetaElement>('meta[property="og:image"]');
-    if (ogImg) ogImg.content = absoluteHeroImage;
-    const twImg = document.querySelector<HTMLMetaElement>('meta[name="twitter:image"]');
-    if (twImg) twImg.content = absoluteHeroImage;
+    const currentFull = `${pathname}${search}${hash}`;
+    if (currentFull !== nextUrl) {
+      try {
+        window.history.replaceState(null, "", nextUrl);
+      } catch {
+        // ignore sandboxed history errors
+      }
+    }
+
+    document.title = nextTitle;
+
+    if (!/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(hostname)) {
+      const cleanUrl = `${origin}${nextUrl.split("#")[0]}`;
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (canonical) canonical.href = cleanUrl;
+
+      const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+      if (ogUrl) ogUrl.content = cleanUrl;
+
+      const absoluteHeroImage = `${origin}/hero-oil-still.jpg`;
+      const ogImg = document.querySelector<HTMLMetaElement>('meta[property="og:image"]');
+      if (ogImg) ogImg.content = absoluteHeroImage;
+      const twImg = document.querySelector<HTMLMetaElement>('meta[name="twitter:image"]');
+      if (twImg) twImg.content = absoluteHeroImage;
+    }
+  }, [
+    activeOpenArticle,
+    newsPortalOpen,
+    drawerRouteState,
+    showEntryPortal,
+    activeCuradoriaKey,
+  ]);
+
+  // Browser Back / Forward navigation sync
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseAppRoute();
+      if (parsed.mode === "noticias") {
+        setShowEntryPortal(false);
+        setNewsPortalOpen(true);
+        setActiveNewsTopic(parsed.topic);
+        setNewsDatePeriod(parsed.period);
+        setNewsSearchQuery(parsed.query);
+        setDrawerRouteState({
+          topic: parsed.topic,
+          period: parsed.period,
+          query: parsed.query,
+        });
+        pendingArticleSlugRef.current = parsed.articleSlug;
+      } else if (parsed.mode === "site") {
+        setShowEntryPortal(false);
+        setNewsPortalOpen(false);
+        if (parsed.sectionHash) {
+          window.setTimeout(() => scrollToSection(parsed.sectionHash!, -80, false), 80);
+        }
+      } else {
+        setNewsPortalOpen(false);
+        setShowEntryPortal(true);
+        setActiveCuradoriaKey(parsed.curadoriaId);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const handleEnterSiteFromPortal = () => {
+    setActiveCuradoriaKey(null);
     setShowEntryPortal(false);
   };
 
   const handleEnterNewsFromPortal = () => {
+    setActiveCuradoriaKey(null);
     setShowEntryPortal(false);
     setNewsPortalOpen(true);
   };
 
   const handleEnterSectionFromPortal = (sectionId: string) => {
+    setActiveCuradoriaKey(null);
     setShowEntryPortal(false);
     window.setTimeout(() => {
       scrollToSection(sectionId, -80);
     }, 120);
   };
+
+  const handleDrawerRouteStateChange = React.useCallback(
+    (state: { topic: NewsTopicKey; period: NewsDatePeriod; query: string }) => {
+      setDrawerRouteState((prev) =>
+        prev.topic === state.topic &&
+        prev.period === state.period &&
+        prev.query === state.query
+          ? prev
+          : state
+      );
+    },
+    []
+  );
 
   const handleSelectTopicAndJump = (
     topic: NewsTopicKey,
@@ -1689,7 +1842,10 @@ export default function App() {
           sourcesMeta={sharedSourcesMeta}
           todayCount={sharedTodayCount}
           activeTopic={activeNewsTopic}
+          initialPeriod={newsDatePeriod}
+          initialQuery={newsSearchQuery}
           articleReaderOpen={articleReaderOpen}
+          onRouteStateChange={handleDrawerRouteStateChange}
           onSelectTopicAndJump={handleSelectTopicAndJump}
           onSelectSourceAndJump={handleSelectSourceAndJump}
           onRefreshToday={handleDrawerRefreshToday}
@@ -1729,6 +1885,7 @@ export default function App() {
             externalSelectedArticle={externalArticle}
             onClearExternalArticle={() => setExternalArticle(null)}
             onArticleReaderChange={setArticleReaderOpen}
+            onActiveArticleChange={setActiveOpenArticle}
             onFeedSynced={handleFeedSynced}
           />
           <LegalTransparencyBand onOpenLegal={setActiveModal} />
@@ -1752,6 +1909,8 @@ export default function App() {
         {showEntryPortal && (
           <GlassEntryPortal
             todayNewsCount={sharedTodayCount}
+            initialDetailKey={activeCuradoriaKey}
+            onActiveDetailChange={setActiveCuradoriaKey}
             onEnterSite={handleEnterSiteFromPortal}
             onEnterNews={handleEnterNewsFromPortal}
             onEnterSection={handleEnterSectionFromPortal}

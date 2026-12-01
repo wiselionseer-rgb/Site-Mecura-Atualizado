@@ -13,9 +13,11 @@ import {
   Check,
   Instagram,
   MessageCircle,
+  Share2,
   X,
 } from "lucide-react";
 import { BRAND } from "../data/mecuraContent";
+import { copyOrShareUrl } from "../utils/shareLink";
 import botanicalCanopyImg from "../assets/images/botanical_glass_canopy_1795193967807.jpg";
 
 function publicMediaUrl(filename: string): string {
@@ -419,19 +421,31 @@ function CardBackgroundVideo({
 
 export function GlassEntryPortal({
   todayNewsCount,
+  initialDetailKey = null,
+  onActiveDetailChange,
   onEnterSite,
   onEnterNews,
   onEnterSection,
 }: {
   todayNewsCount: number;
+  initialDetailKey?: string | null;
+  onActiveDetailChange?: (key: string | null) => void;
   onEnterSite: () => void;
   onEnterNews: () => void;
   onEnterSection: (sectionId: string) => void;
 }) {
   const prefersReduced = useReducedMotion();
   const { time, dateLine } = useLiveBrazilClock();
-  const [activeDetailKey, setActiveDetailKey] = useState<string | null>(null);
+  const [activeDetailKey, setActiveDetailKey] = useState<string | null>(
+    initialDetailKey && CURATED_VERTICALS[initialDetailKey] ? initialDetailKey : null
+  );
+  const [detailLinkCopied, setDetailLinkCopied] = useState(false);
   const [canopyFailed, setCanopyFailed] = useState(false);
+
+  useEffect(() => {
+    onActiveDetailChange?.(activeDetailKey);
+    setDetailLinkCopied(false);
+  }, [activeDetailKey, onActiveDetailChange]);
 
   // Ambient Stage Mouse Light (GPU-only spring, zero React re-renders)
   const stageX = useMotionValue(50);
@@ -975,14 +989,44 @@ export function GlassEntryPortal({
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setActiveDetailKey(null)}
-                  aria-label="Fechar detalhes"
-                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/85 hover:text-white transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="absolute top-4 right-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const result = await copyOrShareUrl({
+                        pathOrUrl: `/curadoria/${activeDetail.id}`,
+                        title: `${activeDetail.title} | Instituto Mecura`,
+                        text: activeDetail.subtitle,
+                      });
+                      if (result === "copied" || result === "shared") {
+                        setDetailLinkCopied(true);
+                        window.setTimeout(() => setDetailLinkCopied(false), 2200);
+                      }
+                    }}
+                    aria-label="Copiar link direto desta curadoria"
+                    className="inline-flex items-center gap-1.5 px-3 h-9 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 text-xs font-medium text-white/90 hover:text-[#d6f972] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {detailLinkCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#d6f972]" />
+                        <span className="text-[#d6f972]">Copiado</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3.5 h-3.5 text-[#d6f972]" />
+                        <span>Link</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveDetailKey(null)}
+                    aria-label="Fechar detalhes"
+                    className="w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/85 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <div className="p-6 sm:p-8 pt-5">
