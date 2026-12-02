@@ -40,6 +40,7 @@ const PORTAL_MEDIA = {
   vaporizers: publicMediaUrl("Vaporização.jpg"),
   mentorias: publicMediaUrl("Mentorias.jpg"),
   brocolisClub: "/assets/aistudio/image_81c06caa.png",
+  pedroNicoletti: "/assets/aistudio/instagram_mecura.app_Ddw-uDPmuYH_d4fc9ee3.jpg",
 } as const;
 
 interface CuratedProductItem {
@@ -60,6 +61,7 @@ interface CuratedVerticalDetail {
   highlights: string[];
   heroImage: string;
   heroPosition?: string;
+  portraitHero?: boolean;
   partnerBadgeImage?: string;
   partnerBadgeLabel?: string;
   instagramUrl?: string;
@@ -203,6 +205,49 @@ const CURATED_VERTICALS: Record<string, CuratedVerticalDetail> = {
     whatsappCta: "Quero saber sobre Mentorias",
     siteSectionId: "equipe",
     siteSectionLabel: "Conhecer equipe no site",
+  },
+  "pedro-nicoletti": {
+    id: "pedro-nicoletti",
+    index: "10",
+    partner: "Pedro Nicoletti (Nico Malazartes) · Instituto Herbalista",
+    title: "Consultorias, Mentorias e Extrações",
+    subtitle:
+      "Mais de uma década dedicada a extrações, educação e padronização em cannabis medicinal.",
+    description:
+      "Espaço dedicado ao acompanhamento técnico de alto nível com Pedro Nicoletti (Nico Malazartes · Instituto Herbalista), unindo consultoria estratégica, mentoria prática e protocolos avançados de extrações medicinais com foco em pureza, padronização e qualidade.",
+    products: [
+      {
+        index: "01",
+        category: "Consultoria & Mentoria",
+        name: "Consultorias & Mentorias Técnicas",
+        paragraphs: [
+          "Orientação estratégica personalizada para pacientes, cultivadores autorizados, projetos e profissionais que buscam método, educação sólida e padronização.",
+          "Mentorias práticas conduzidas com mais de uma década de experiência em cannabis medicinal, integradas ao ecossistema Instituto Mecura e Instituto Herbalista.",
+        ],
+      },
+      {
+        index: "02",
+        category: "Extrações & Qualidade",
+        name: "Extrações Botânicas",
+        paragraphs: [
+          "Acompanhamento completo em métodos de extração medicinal, seleção de matéria-prima, controle térmico, preservação de terpenos e padronização de extratos.",
+          "Foco em eficiência, controle de qualidade e máxima integridade dos fitocanabinoides em cada etapa do processo.",
+        ],
+      },
+    ],
+    highlights: [
+      "Mais de uma década dedicada a extrações, educação e padronização em cannabis medicinal.",
+      "Consultorias técnicas e mentorias práticas com Pedro Nicoletti (Nico Malazartes · Herbalista).",
+      "Protocolos especializados em extrações e controle de qualidade de espectro completo.",
+    ],
+    heroImage: PORTAL_MEDIA.pedroNicoletti,
+    heroPosition: "object-top",
+    portraitHero: true,
+    whatsappMessage:
+      "Olá! Acessei o Portal Mecura e gostaria de saber mais sobre Consultorias, Mentorias e Extrações com Pedro Nicoletti (Instituto Herbalista).",
+    whatsappCta: "Falar sobre Consultoria & Extrações",
+    siteSectionId: "dados-cientificos",
+    siteSectionLabel: "Explorar ciência no site",
   },
 };
 
@@ -560,6 +605,20 @@ export function GlassEntryPortal({
       href: BROCOLIS_CLUB_URL,
       isVideo: false,
     },
+    {
+      id: "pedro-nicoletti",
+      index: "10",
+      category: "Pedro Nicoletti · Instituto Herbalista",
+      title: "Consultorias, Mentorias e Extrações",
+      desc: "Nico Malazartes — mais de uma década dedicada a extrações, educação e padronização em cannabis medicinal.",
+      cta: "Ver consultoria e extrações",
+      image: PORTAL_MEDIA.pedroNicoletti,
+      imgPos: "object-top",
+      spanClass: "md:col-span-2 lg:col-span-12",
+      href: undefined as string | undefined,
+      isVideo: false,
+      isPortraitFeature: true,
+    },
   ];
 
   return (
@@ -567,6 +626,7 @@ export function GlassEntryPortal({
       role="dialog"
       aria-modal="true"
       aria-label="Portal de Entrada Instituto Mecura"
+      data-lenis-prevent
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{
@@ -576,7 +636,7 @@ export function GlassEntryPortal({
         transition: { duration: 0.48, ease: LUXURY_EASE },
       }}
       onPointerMove={handleStageMove}
-      className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-[#050907] text-[#f4f7f4]"
+      className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain mecura-custom-scroll bg-[#050907] text-[#f4f7f4]"
     >
       {/* Full-Bleed Architectural Botanical Atmosphere */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
@@ -841,16 +901,16 @@ export function GlassEntryPortal({
             </span>
           </div>
           <span className="text-xs text-white/42 tabular-nums whitespace-nowrap">
-            04 — 09
+            04 — 10
           </span>
         </motion.div>
 
-        {/* ACT 2: Asymmetric Editorial Gallery (5/7, 7/5, 6/6) */}
+        {/* ACT 2: Asymmetric Editorial Gallery (5/7, 7/5, and Stacked 7 + Portrait 5 Finale) */}
         <section
           aria-label="Curadoria e Ecossistema"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5"
         >
-          {ecosystemCards.map((card, idx) => (
+          {ecosystemCards.slice(0, 4).map((card, idx) => (
             <AtelierCard
               key={card.id}
               as={card.href ? "a" : "button"}
@@ -900,6 +960,102 @@ export function GlassEntryPortal({
               </div>
             </AtelierCard>
           ))}
+
+          {/* Finale Bento Row: Stacked 08 & 09 on Left + Vertical Portrait 10 (Pedro Nicoletti) on Right */}
+          <div className="col-span-full grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            <div className="md:col-span-6 lg:col-span-7 flex flex-col gap-4 sm:gap-5">
+              {ecosystemCards.slice(4, 6).map((card, idx) => (
+                <AtelierCard
+                  key={card.id}
+                  as={card.href ? "a" : "button"}
+                  href={card.href}
+                  onClick={card.href ? undefined : () => setActiveDetailKey(card.id)}
+                  delayIndex={7 + idx}
+                  className="group flex-1 text-left rounded-[20px] overflow-hidden min-h-[218px] sm:min-h-[236px] flex flex-col justify-between p-5 sm:p-6 cursor-pointer"
+                >
+                  <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+                    <img
+                      src={card.image}
+                      alt=""
+                      className={`w-full h-full object-cover ${card.imgPos} opacity-80 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] group-hover:opacity-92 pointer-events-none select-none`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#040806]/96 via-[#050b08]/64 to-[#040906]/24" />
+                  </div>
+
+                  <div className="relative z-10 flex items-center justify-between gap-3 text-[11.5px] text-white/70">
+                    <span className="truncate">
+                      <span className="text-[#d6f972] tabular-nums mr-2">{card.index}</span>
+                      {card.category}
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-white/45 group-hover:text-[#d6f972] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
+                  </div>
+
+                  <div className="relative z-10 mt-auto pt-10 max-w-lg">
+                    <h3 className="font-sans text-[1.18rem] sm:text-[1.32rem] font-medium leading-[1.18] tracking-[-0.022em] text-white transition-colors duration-300 group-hover:text-[#e8ff9c]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1.5 text-[12.5px] sm:text-[13px] font-light text-white/70 leading-relaxed line-clamp-2">
+                      {card.desc}
+                    </p>
+                    <div className="mt-3.5 flex items-center gap-2 text-xs font-medium text-white/80 group-hover:text-[#d6f972] transition-colors">
+                      <span>{card.cta}</span>
+                      <span
+                        aria-hidden="true"
+                        className="block h-px w-5 bg-white/30 group-hover:w-8 group-hover:bg-[#d6f972] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      />
+                    </div>
+                  </div>
+                </AtelierCard>
+              ))}
+            </div>
+
+            {ecosystemCards[6] && (() => {
+              const pedro = ecosystemCards[6];
+              return (
+                <AtelierCard
+                  key={pedro.id}
+                  as="button"
+                  onClick={() => setActiveDetailKey(pedro.id)}
+                  delayIndex={9}
+                  className="md:col-span-6 lg:col-span-5 group text-left rounded-[22px] overflow-hidden min-h-[460px] sm:min-h-[500px] md:min-h-full h-full flex flex-col justify-between p-5 sm:p-6 cursor-pointer"
+                >
+                  <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden bg-[#1a0d2a]">
+                    <img
+                      src={pedro.image}
+                      alt="Pedro Nicoletti — Nico Malazartes · Especialista em Extrações · Instituto Herbalista"
+                      className="w-full h-full object-cover object-top transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] pointer-events-none select-none"
+                    />
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#07050c]/75 via-[#07050c]/25 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#05080a]/96 via-[#080710]/74 to-transparent" />
+                  </div>
+
+                  <div className="relative z-10 flex items-center justify-between gap-3 text-[11.5px] text-white/80">
+                    <span className="truncate">
+                      <span className="text-[#d6f972] tabular-nums mr-2">{pedro.index}</span>
+                      {pedro.category}
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-white/60 group-hover:text-[#d6f972] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
+                  </div>
+
+                  <div className="relative z-10 mt-auto pt-44 sm:pt-52">
+                    <h3 className="font-sans text-[1.28rem] sm:text-[1.45rem] font-medium leading-[1.15] tracking-[-0.024em] text-white transition-colors duration-300 group-hover:text-[#e8ff9c]">
+                      {pedro.title}
+                    </h3>
+                    <p className="mt-1.5 text-[12.5px] sm:text-[13px] font-light text-white/76 leading-relaxed line-clamp-2">
+                      {pedro.desc}
+                    </p>
+                    <div className="mt-3.5 pt-3 border-t border-white/[0.12] flex items-center gap-2 text-xs font-medium text-white/90 group-hover:text-[#d6f972] transition-colors">
+                      <span>{pedro.cta}</span>
+                      <span
+                        aria-hidden="true"
+                        className="block h-px w-6 bg-white/35 group-hover:w-10 group-hover:bg-[#d6f972] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      />
+                    </div>
+                  </div>
+                </AtelierCard>
+              );
+            })()}
+          </div>
         </section>
 
         {/* Quiet Editorial Footer */}
@@ -954,7 +1110,8 @@ export function GlassEntryPortal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24, ease: LUXURY_EASE }}
             onClick={() => setActiveDetailKey(null)}
-            className="fixed inset-0 z-[80] bg-black/74 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+            data-lenis-prevent
+            className="fixed inset-0 z-[80] bg-black/74 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto mecura-custom-scroll"
           >
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.97 }}
@@ -965,19 +1122,42 @@ export function GlassEntryPortal({
               data-lenis-prevent
               className={`mecura-liquid-sheet relative w-full ${
                 activeDetail.products ? "max-w-2xl" : "max-w-xl"
-              } max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[24px] text-white my-auto`}
+              } max-h-[90dvh] overflow-y-auto overscroll-contain mecura-custom-scroll rounded-[24px] text-white my-auto`}
             >
               {/* Photographic Header */}
-              <div className="relative h-52 sm:h-60 w-full overflow-hidden bg-[#06100a] shrink-0">
-                <img
-                  src={activeDetail.heroImage}
-                  alt={activeDetail.title}
-                  className={`w-full h-full object-cover ${activeDetail.heroPosition ?? "object-center"}`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#08120c] via-[#08120c]/30 to-black/25" />
+              <div
+                className={`relative ${
+                  activeDetail.portraitHero ? "h-72 sm:h-80 bg-[#150b22]" : "h-52 sm:h-60 bg-[#06100a]"
+                } w-full overflow-hidden shrink-0`}
+              >
+                {activeDetail.portraitHero ? (
+                  <>
+                    <img
+                      src={activeDetail.heroImage}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover object-center opacity-40 blur-2xl scale-110 pointer-events-none select-none"
+                    />
+                    <img
+                      src={activeDetail.heroImage}
+                      alt={activeDetail.title}
+                      className="relative z-[1] w-full h-full object-contain object-center"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-20 z-[2] bg-gradient-to-t from-[#08120c] via-[#08120c]/55 to-transparent pointer-events-none" />
+                  </>
+                ) : (
+                  <>
+                    <img
+                      src={activeDetail.heroImage}
+                      alt={activeDetail.title}
+                      className={`w-full h-full object-cover ${activeDetail.heroPosition ?? "object-center"}`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#08120c] via-[#08120c]/30 to-black/25" />
+                  </>
+                )}
 
                 {activeDetail.partnerBadgeImage && (
-                  <div className="absolute bottom-4 left-6 flex items-center gap-2.5 bg-black/65 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5">
+                  <div className="absolute bottom-4 left-6 z-10 flex items-center gap-2.5 bg-black/65 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5">
                     <img
                       src={activeDetail.partnerBadgeImage}
                       alt={activeDetail.partnerBadgeLabel ?? ""}
@@ -989,7 +1169,7 @@ export function GlassEntryPortal({
                   </div>
                 )}
 
-                <div className="absolute top-4 right-4 flex items-center gap-2">
+                <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={async () => {

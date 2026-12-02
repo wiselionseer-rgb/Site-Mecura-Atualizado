@@ -1823,7 +1823,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScroll />
+      <SmoothScroll
+        disabled={
+          showEntryPortal ||
+          newsPortalOpen ||
+          articleReaderOpen ||
+          Boolean(activeModal) ||
+          Boolean(activePopup)
+        }
+      />
       <div className="min-h-screen bg-background text-text-primary relative">
         <div className="botanical-grain" aria-hidden="true" />
 

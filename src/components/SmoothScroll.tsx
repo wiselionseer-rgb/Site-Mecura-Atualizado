@@ -98,7 +98,7 @@ export function scrollToSection(elementId: string, offsetPx = -80, syncUrl = tru
   );
 }
 
-export function SmoothScroll() {
+export function SmoothScroll({ disabled = false }: { disabled?: boolean }) {
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -110,13 +110,14 @@ export function SmoothScroll() {
     if (prefersReduced || isTouchOrMobile) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      autoResize: true,
     });
     activeLenis = lenis;
 
-    // Intercept same-page #anchor links so Lenis scrolls cleanly without fighting native CSS smooth scroll
+    // Intercept same-page #anchor links so Lenis scrolls cleanly
     const handleAnchorClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
@@ -131,6 +132,14 @@ export function SmoothScroll() {
     };
     document.addEventListener("click", handleAnchorClick);
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && document.body) {
+      resizeObserver = new ResizeObserver(() => {
+        lenis.resize();
+      });
+      resizeObserver.observe(document.body);
+    }
+
     let rafId = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -140,6 +149,7 @@ export function SmoothScroll() {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
+      resizeObserver?.disconnect();
       cancelPendingScrollCorrections();
       cancelAnimationFrame(rafId);
       lenis.destroy();
@@ -148,6 +158,18 @@ export function SmoothScroll() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!activeLenis) return;
+    if (disabled) {
+      activeLenis.stop();
+    } else {
+      activeLenis.start();
+      activeLenis.resize();
+      const t = window.setTimeout(() => activeLenis?.resize(), 220);
+      return () => window.clearTimeout(t);
+    }
+  }, [disabled]);
 
   return null;
 }

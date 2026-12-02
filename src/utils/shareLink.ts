@@ -30,6 +30,7 @@ const VALID_CURADORIA = new Set<string>([
   "sementes",
   "vaporizacao",
   "mentorias",
+  "pedro-nicoletti",
 ]);
 
 export function slugifyPtBrClient(text: string, maxLen = 66): string {
